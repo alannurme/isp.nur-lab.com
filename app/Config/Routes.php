@@ -356,6 +356,10 @@ $routes->group('api', function ($routes) {
     $routes->match(['get', 'post'], 'reports/reseller_purchases.php', 'Company\\Reports::reseller_purchases');
     $routes->match(['get', 'post'], 'reports/router_offline_report', 'Company\\Reports::router_offline_report');
     $routes->match(['get', 'post'], 'reports/router_offline_report.php', 'Company\\Reports::router_offline_report');
+    $routes->match(['get', 'post'], 'reports/due_report', 'Company\\Reports::due_report');
+    $routes->match(['get', 'post'], 'reports/due_report.php', 'Company\\Reports::due_report');
+    $routes->match(['get', 'post'], 'reports/sms_report', 'Company\\Reports::sms_report');
+    $routes->match(['get', 'post'], 'reports/sms_report.php', 'Company\\Reports::sms_report');
     $routes->match(['get', 'post'], 'reports/ip_logs', 'Company\\Reports::ip_logs');
     $routes->match(['get', 'post'], 'reports/ip_logs.php', 'Company\\Reports::ip_logs');
     $routes->match(['get', 'post'], 'reports/(:segment)', 'Company\\Reports::$1');

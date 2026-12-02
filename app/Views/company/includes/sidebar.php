@@ -1317,11 +1317,42 @@ $pos = strpos($script_name, '/company/');
             </div>
             <?php endif; ?>
 
-            <?php if (has_role_permission($_SESSION['actual_role'] ?? 'company_admin', 'reports')): ?>
-            <a href="<?= cb_url('reports/index.php') ?>"
-                class="nav-link <?= ($current_dir === 'reports' && $current_sub !== 'ip_logs' && $current_page !== 'ip_logs.php' && $last_segment_clean !== 'ip_logs') ? 'active' : '' ?>">
-                <i class="fas fa-chart-line"></i> Reports
+            <?php if (has_role_permission($_SESSION['actual_role'] ?? 'company_admin', 'reports')): 
+                $reports_active = ($current_dir === 'reports' && $current_sub !== 'ip_logs' && $current_page !== 'ip_logs.php' && $last_segment_clean !== 'ip_logs');
+                $is_rep = function($slug) use ($current_page, $current_sub, $last_segment_clean) {
+                    return ($current_page === $slug . '.php' || $current_sub === $slug || $last_segment_clean === $slug);
+                };
+            ?>
+            <a href="javascript:void(0)" class="nav-link <?= $reports_active ? 'active open' : '' ?>"
+                onclick="toggleSubmenu(event, 'reportsSub')">
+                <i class="fas fa-chart-line"></i> Reports <i class="fas fa-chevron-right"></i>
             </a>
+            <div id="reportsSub" class="nav-submenu <?= $reports_active ? 'show' : '' ?>">
+                <a href="<?= cb_url('reports/sales_report.php') ?>" class="nav-nested <?= $is_rep('sales_report') ? 'active' : '' ?>">
+                    <i class="fas fa-chart-area"></i> Voucher Sales
+                </a>
+                <a href="<?= cb_url('reports/income_report.php') ?>" class="nav-nested <?= $is_rep('income_report') ? 'active' : '' ?>">
+                    <i class="fas fa-wallet"></i> Income Statement
+                </a>
+                <a href="<?= cb_url('reports/due_report.php') ?>" class="nav-nested <?= $is_rep('due_report') ? 'active' : '' ?>">
+                    <i class="fas fa-file-invoice-dollar"></i> Due & Unpaid Report
+                </a>
+                <a href="<?= cb_url('reports/reseller_purchases.php') ?>" class="nav-nested <?= $is_rep('reseller_purchases') ? 'active' : '' ?>">
+                    <i class="fas fa-shopping-basket"></i> Reseller Purchases
+                </a>
+                <a href="<?= cb_url('reports/sms_report.php') ?>" class="nav-nested <?= $is_rep('sms_report') ? 'active' : '' ?>">
+                    <i class="fas fa-comment-sms"></i> SMS Delivery Report
+                </a>
+                <a href="<?= cb_url('reports/activity_report.php') ?>" class="nav-nested <?= $is_rep('activity_report') ? 'active' : '' ?>">
+                    <i class="fas fa-history"></i> Activity Audit Logs
+                </a>
+                <a href="<?= cb_url('reports/login_report.php') ?>" class="nav-nested <?= $is_rep('login_report') ? 'active' : '' ?>">
+                    <i class="fas fa-user-clock"></i> Login & Session Logs
+                </a>
+                <a href="<?= cb_url('reports/router_offline_report.php') ?>" class="nav-nested <?= $is_rep('router_offline_report') ? 'active' : '' ?>">
+                    <i class="fas fa-wifi"></i> Offline Diagnostic Logs
+                </a>
+            </div>
             <?php endif; ?>
             
             <?php if (has_role_permission($_SESSION['actual_role'] ?? 'company_admin', 'billing')): ?>

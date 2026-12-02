@@ -44,11 +44,7 @@ class Reports extends BaseController
 
     public function index()
     {
-        $data = $this->prepareSessionAndData();
-        if ($data === false) {
-            return redirect()->to('/login');
-        }
-        return view('company/reports/index', $data);
+        return redirect()->to(base_url('company/reports/sales_report'));
     }
 
     public function sales_report()
@@ -103,6 +99,24 @@ class Reports extends BaseController
             return redirect()->to('/login');
         }
         return view('company/reports/router_offline_report', $data);
+    }
+
+    public function due_report()
+    {
+        $data = $this->prepareSessionAndData();
+        if ($data === false) {
+            return redirect()->to('/login');
+        }
+        return view('company/reports/due_report', $data);
+    }
+
+    public function sms_report()
+    {
+        $data = $this->prepareSessionAndData();
+        if ($data === false) {
+            return redirect()->to('/login');
+        }
+        return view('company/reports/sms_report', $data);
     }
 
     public function ip_logs()
