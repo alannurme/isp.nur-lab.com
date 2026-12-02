@@ -57,6 +57,7 @@ class Routers extends BaseController
 
             try { $db->query("ALTER TABLE users ADD COLUMN branch_id INT DEFAULT NULL"); } catch (\Throwable $e) {}
             try { $db->query("ALTER TABLE routers ADD COLUMN branch_id INT DEFAULT NULL"); } catch (\Throwable $e) {}
+            try { $db->query("ALTER TABLE routers ADD COLUMN backup_endpoints LONGTEXT DEFAULT NULL"); } catch (\Throwable $e) {}
             try { $db->query("ALTER TABLE olts ADD COLUMN branch_id INT DEFAULT NULL"); } catch (\Throwable $e) {}
         } catch (\Throwable $e) {}
 
@@ -109,6 +110,20 @@ class Routers extends BaseController
             $branch_id = !empty($request->getPost('branch_id')) ? (int)$request->getPost('branch_id') : null;
             $id        = $request->getPost('id');
 
+            $backup_ips = $request->getPost('backup_ip') ?? [];
+            $backup_ports = $request->getPost('backup_port') ?? [];
+            $backup_endpoints = [];
+            if (is_array($backup_ips)) {
+                foreach ($backup_ips as $idx => $b_ip) {
+                    $b_ip = trim((string)$b_ip);
+                    if ($b_ip === '') continue;
+                    $b_port = isset($backup_ports[$idx]) ? (int)$backup_ports[$idx] : 8728;
+                    if ($b_port <= 0 || $b_port > 65535) $b_port = 8728;
+                    $backup_endpoints[] = ['ip' => $b_ip, 'port' => $b_port];
+                }
+            }
+            $backup_endpoints_json = !empty($backup_endpoints) ? json_encode($backup_endpoints) : null;
+
             $branch_code    = trim($request->getPost('branch_code') ?? '');
             $branch_phone   = trim($request->getPost('branch_phone') ?? '');
             $branch_email   = trim($request->getPost('branch_email') ?? '');
@@ -118,7 +133,7 @@ class Routers extends BaseController
 
             if ($id) {
                 try {
-                    $db->query("UPDATE routers SET name=?, ip_address=?, username=?, password=?, port=?, status=? WHERE id=? AND company_id=?", [$name, $ip, $user, $pass, $port, $status, $id, $company_id]);
+                    $db->query("UPDATE routers SET name=?, ip_address=?, username=?, password=?, port=?, status=?, backup_endpoints=? WHERE id=? AND company_id=?", [$name, $ip, $user, $pass, $port, $status, $backup_endpoints_json, $id, $company_id]);
                     
                     // Clear offline cache for this IP upon update
                     if (session_status() === PHP_SESSION_ACTIVE && isset($_SESSION['router_offline_' . md5($ip)])) {
@@ -161,7 +176,7 @@ class Routers extends BaseController
                         return redirect()->to($redirect_url . '?action=add')->with('error', "Router limit reached! Your plan allows only $router_limit routers.");
                     }
 
-                    $db->query("INSERT INTO routers (company_id, name, ip_address, username, password, port, status) VALUES (?, ?, ?, ?, ?, ?, ?)", [$company_id, $name, $ip, $user, $pass, $port, $status]);
+                    $db->query("INSERT INTO routers (company_id, name, ip_address, username, password, port, status, backup_endpoints) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [$company_id, $name, $ip, $user, $pass, $port, $status, $backup_endpoints_json]);
                     $new_router_id = $db->insertID();
 
                     // Clear offline cache for this IP upon adding

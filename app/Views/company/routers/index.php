@@ -205,6 +205,12 @@ $current_page = 'routers';
                                                 </div>
                                                 <div style="font-size: 13px; color: #f8fafc; font-weight: 600;">
                                                     <?= htmlspecialchars($r['ip_address']) ?> : <?= htmlspecialchars($r['port']) ?>
+                                                    <?php
+                                                    $bks = json_decode($r['backup_endpoints'] ?? '[]', true);
+                                                    if (is_array($bks) && count($bks) > 0):
+                                                    ?>
+                                                    <span style="display: inline-block; margin-left: 6px; padding: 2px 7px; font-size: 10px; font-weight: 600; border-radius: 999px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);">+<?= count($bks) ?> Backup</span>
+                                                    <?php endif; ?>
                                                 </div>
                                             </div>
                                             <div>
@@ -677,6 +683,32 @@ $current_page = 'routers';
                                                 <li>Check if your server IP is allowed in MikroTik API service settings.</li>
                                             </ul>
                                          </div>`;
+                            }
+                            if (Array.isArray(data.endpoints_report) && data.endpoints_report.length > 0) {
+                                const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                                html += `<div style="margin-bottom: 15px;">
+                                    <strong style="display: block; margin-bottom: 8px; color: #f8fafc; font-size: 13px;">Endpoint Status (${data.endpoints_report.length} checked):</strong>
+                                    <div style="display: flex; flex-direction: column; gap: 8px;">`;
+                                data.endpoints_report.forEach(ep => {
+                                    const ok = !!ep.success;
+                                    const borderCol = ok ? 'rgba(16, 185, 129, 0.35)' : 'rgba(239, 68, 68, 0.35)';
+                                    const bgCol = ok ? 'rgba(16, 185, 129, 0.08)' : 'rgba(239, 68, 68, 0.08)';
+                                    const badgeCol = ok ? '#10b981' : '#ef4444';
+                                    const statusTxt = ok ? 'Connected' : 'Failed';
+                                    const latTxt = (ep.latency_ms !== undefined && ep.latency_ms !== null) ? `${ep.latency_ms} ms` : '';
+                                    html += `<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid ${borderCol}; background: ${bgCol}; font-size: 12px;">
+                                        <div>
+                                            <span style="font-weight: 700; color: #e2e8f0; margin-right: 6px;">[${esc(ep.label)}]</span>
+                                            <code style="color: #93c5fd;">${esc(ep.ip)}:${esc(ep.port)}</code>
+                                            ${(!ok && ep.error) ? `<div style="color: #fca5a5; font-size: 11px; margin-top: 3px;">${esc(ep.error)}</div>` : ''}
+                                        </div>
+                                        <div style="text-align: right; white-space: nowrap;">
+                                            <span style="color: ${badgeCol}; font-weight: 700;">${statusTxt}</span>
+                                            ${latTxt ? `<div style="color: #94a3b8; font-size: 11px;">${esc(latTxt)}</div>` : ''}
+                                        </div>
+                                    </div>`;
+                                });
+                                html += `</div></div>`;
                             }
                             const debugText = (data.debug && String(data.debug).trim() !== '') ? data.debug : (data.log || 'No debug log produced by connection test.');
                             html += `<strong>Debug Log:</strong><pre style="margin-top: 10px; background: #000; color: #0f0; padding: 15px; border-radius: 8px; font-family: monospace; white-space: pre-wrap; overflow-y: auto; max-height: 350px; font-size: 12px; border: 1px solid rgba(255,255,255,0.1);">${debugText}</pre>`;
@@ -1343,6 +1375,49 @@ $current_page = 'routers';
                                 value="<?= htmlspecialchars($edit_data['port'] ?? '8728') ?>" required style="width: 100%; background: rgba(15, 23, 42, 0.6) !important; border: 1px solid var(--glass-border) !important; border-radius: 10px !important; padding: 12px 16px !important; color: var(--text-main) !important; font-size: 14px;">
                         </div>
                     </div>
+                    <?php
+                    $existing_backups = [];
+                    if (!empty($edit_data['backup_endpoints'])) {
+                        $decoded_bk = json_decode($edit_data['backup_endpoints'], true);
+                        if (is_array($decoded_bk)) $existing_backups = $decoded_bk;
+                    }
+                    ?>
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                            <label style="font-size: 13px; font-weight: 500; color: var(--text-muted); margin: 0;">Backup IP &amp; Port (Failover)</label>
+                            <button type="button" onclick="addBackupEndpointRow()" style="background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="fas fa-plus"></i> Add Backup IP &amp; Port
+                            </button>
+                        </div>
+                        <div id="backupEndpointsContainer" style="display: flex; flex-direction: column; gap: 10px;">
+                            <?php foreach ($existing_backups as $bk): ?>
+                            <div class="backup-endpoint-row" style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; align-items: center;">
+                                <input type="text" name="backup_ip[]" class="input-field" value="<?= htmlspecialchars($bk['ip'] ?? '') ?>" placeholder="Backup IP / Hostname" style="width: 100%; background: rgba(15, 23, 42, 0.6) !important; border: 1px solid var(--glass-border) !important; border-radius: 10px !important; padding: 10px 14px !important; color: var(--text-main) !important; font-size: 13px;">
+                                <input type="number" name="backup_port[]" class="input-field" value="<?= htmlspecialchars($bk['port'] ?? '8728') ?>" placeholder="8728" min="1" max="65535" style="width: 100%; background: rgba(15, 23, 42, 0.6) !important; border: 1px solid var(--glass-border) !important; border-radius: 10px !important; padding: 10px 14px !important; color: var(--text-main) !important; font-size: 13px;">
+                                <button type="button" onclick="this.closest('.backup-endpoint-row').remove()" title="Remove" style="background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 10px; padding: 10px 12px; cursor: pointer;">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    <script>
+                    function addBackupEndpointRow(ip = '', port = '8728') {
+                        const container = document.getElementById('backupEndpointsContainer');
+                        if (!container) return;
+                        const row = document.createElement('div');
+                        row.className = 'backup-endpoint-row';
+                        row.style.cssText = 'display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; align-items: center;';
+                        row.innerHTML = `
+                            <input type="text" name="backup_ip[]" class="input-field" value="${String(ip).replace(/"/g, '&quot;')}" placeholder="Backup IP / Hostname" style="width: 100%; background: rgba(15, 23, 42, 0.6) !important; border: 1px solid var(--glass-border) !important; border-radius: 10px !important; padding: 10px 14px !important; color: var(--text-main) !important; font-size: 13px;">
+                            <input type="number" name="backup_port[]" class="input-field" value="${String(port).replace(/"/g, '&quot;')}" placeholder="8728" min="1" max="65535" style="width: 100%; background: rgba(15, 23, 42, 0.6) !important; border: 1px solid var(--glass-border) !important; border-radius: 10px !important; padding: 10px 14px !important; color: var(--text-main) !important; font-size: 13px;">
+                            <button type="button" onclick="this.closest('.backup-endpoint-row').remove()" title="Remove" style="background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 10px; padding: 10px 12px; cursor: pointer;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        `;
+                        container.appendChild(row);
+                    }
+                    </script>
 
                     <div class="admin-grid" style="margin-bottom: 20px;">
                         <div class="form-group" style="margin: 0;">

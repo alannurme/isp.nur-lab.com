@@ -55,6 +55,7 @@ try {
             $last_error_msg = "Unknown error";
             $custom_port = !empty($router['port']) ? $router['port'] : 8728;
 
+            $API->disable_backup_failover = true;
             for ($i = 1; $i <= $max_retries; $i++) {
                 // Connection Attempt with 2.5s Timeout (IPv4 & IPv6 compatible)
                 $probe_host = function_exists('formatSocketHost') ? formatSocketHost($router['ip_address']) : $router['ip_address'];
@@ -78,6 +79,32 @@ try {
                 
                 if ($i < $max_retries) {
                     usleep(100000); // 100ms delay between retries
+                }
+            }
+
+            if (!$is_online && !empty($router['backup_endpoints'])) {
+                $backups = json_decode($router['backup_endpoints'], true);
+                if (is_array($backups)) {
+                    foreach ($backups as $bk) {
+                        $bk_ip = trim((string)($bk['ip'] ?? ''));
+                        if ($bk_ip === '') continue;
+                        $bk_port = (int)($bk['port'] ?? 8728);
+                        if ($bk_port <= 0 || $bk_port > 65535) $bk_port = 8728;
+                        $probe_host = function_exists('formatSocketHost') ? formatSocketHost($bk_ip) : $bk_ip;
+                        $fp = @fsockopen($probe_host, $bk_port, $errno, $errstr, 2.5);
+                        if ($fp) {
+                            fclose($fp);
+                            $API->port = $bk_port;
+                            $API->timeout = 3;
+                            $API->attempts = 1;
+                            $API->ignore_session_cache = true;
+                            if ($API->connect($bk_ip, $router['username'], $router['password'])) {
+                                $is_online = true;
+                                $last_error_msg = null;
+                                break;
+                            }
+                        }
+                    }
                 }
             }
         }

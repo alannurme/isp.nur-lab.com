@@ -47,7 +47,7 @@ function migrateLegacyInvoices($db)
 
 function runDetailedSchemaMigration($silent = true)
 {
-    $schema_version = '2026120201'; // Replaced ZiniPay with PipraPay (pay.nur-lab.com) & auto-dropped ZiniPay DB fields
+    $schema_version = '2026120202'; // Added routers.backup_endpoints for multi-IP failover
     $db = Database::getInstance();
 
     // Early return if already initialized to the current version
@@ -386,6 +386,9 @@ function runDetailedSchemaMigration($silent = true)
     )");
 
     $routerCols = $db->getTableColumns('routers');
+    if (!in_array('backup_endpoints', $routerCols)) {
+        try { $db->query("ALTER TABLE routers ADD COLUMN backup_endpoints LONGTEXT DEFAULT NULL"); } catch (\Throwable $e) {}
+    }
     if (!in_array('last_health_check', $routerCols)) {
         $db->exec("ALTER TABLE routers ADD COLUMN last_health_check DATETIME");
     }

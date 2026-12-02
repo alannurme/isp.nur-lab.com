@@ -29,6 +29,8 @@ class RouterosAPI
     var $socket;            //  Variable for storing socket resource
     var $is_demo = false;   //  If true, simulate connections and responses
     var $ignore_session_cache = false; // If true, bypass session offline cache and attempt connection directly
+    var $disable_backup_failover = false; // If true, only attempt the given primary IP/port
+    var $backup_endpoints = array(); // Optional explicit list of ['ip' => ..., 'port' => ...]
     var $error_no;          //  Variable for storing connection error number, if any
     var $error_str;         //  Variable for storing connection error text, if any
 
@@ -96,6 +98,73 @@ class RouterosAPI
      * @return boolean                If we are connected or not
      */
     public function connect($ip, $login, $password)
+    {
+        if ($this->attemptConnect($ip, $login, $password)) {
+            return true;
+        }
+
+        if ($this->disable_backup_failover) {
+            return false;
+        }
+
+        $backups = $this->resolveBackupEndpoints($ip);
+        if (empty($backups)) {
+            return false;
+        }
+
+        $origPort = $this->port;
+        foreach ($backups as $bk) {
+            $bkIp = trim((string)($bk['ip'] ?? ''));
+            if ($bkIp === '') {
+                continue;
+            }
+            $bkPort = (int)($bk['port'] ?? 8728);
+            if ($bkPort <= 0 || $bkPort > 65535) {
+                $bkPort = 8728;
+            }
+            $this->port = $bkPort;
+            $this->debug('Primary failed, trying backup endpoint ' . $bkIp . ':' . $bkPort . '...');
+            if ($this->attemptConnect($bkIp, $login, $password)) {
+                $this->port = $origPort;
+                return true;
+            }
+        }
+        $this->port = $origPort;
+        return false;
+    }
+
+    private function resolveBackupEndpoints($ip)
+    {
+        if (!empty($this->backup_endpoints) && is_array($this->backup_endpoints)) {
+            return $this->backup_endpoints;
+        }
+
+        static $cache = array();
+        if (array_key_exists($ip, $cache)) {
+            return $cache[$ip];
+        }
+
+        $result = array();
+        if (class_exists('Database')) {
+            try {
+                $db = Database::getInstance();
+                $row = $db->fetchOne("SELECT backup_endpoints FROM routers WHERE ip_address = ? LIMIT 1", array($ip));
+                if ($row && !empty($row['backup_endpoints'])) {
+                    $decoded = json_decode($row['backup_endpoints'], true);
+                    if (is_array($decoded)) {
+                        $result = $decoded;
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Ignore DB lookup errors during failover resolution
+            }
+        }
+
+        $cache[$ip] = $result;
+        return $result;
+    }
+
+    private function attemptConnect($ip, $login, $password)
     {
         if (!$this->ignore_session_cache && session_status() === PHP_SESSION_ACTIVE && !defined('SESSION_WRITE_CLOSED') && isset($_SESSION['router_offline_' . md5($ip)])) {
             if (time() < $_SESSION['router_offline_' . md5($ip)]) {

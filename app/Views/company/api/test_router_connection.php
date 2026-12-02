@@ -70,32 +70,88 @@ if (!defined('SESSION_WRITE_CLOSED')) {
 
 ob_start();
 
-if (class_exists('RouterosAPI')) {
-    $API = new \RouterosAPI();
-    $API->ignore_session_cache = true;
-    $API->debug = true;
-    if (!empty($router['port'])) {
-        $API->port = (int)$router['port'];
-    }
+$endpoints_report = [];
 
-    try {
-        if (@$API->connect($router['ip_address'], $router['username'], $router['password'])) {
-            $connection_success = true;
-            $API->disconnect();
-        } else {
-            $error_msg = "Connection failed";
-            if (isset($API->error_str) && !empty($API->error_str)) {
-                $error_msg .= ": " . $API->error_str;
-            } elseif (isset($API->error_no)) {
-                $error_msg .= " (Error #" . $API->error_no . ")";
+if (class_exists('RouterosAPI')) {
+    $endpoints = [
+        [
+            'label' => 'Primary',
+            'ip'    => trim((string)$router['ip_address']),
+            'port'  => !empty($router['port']) ? (int)$router['port'] : 8728,
+        ]
+    ];
+
+    if (!empty($router['backup_endpoints'])) {
+        $decoded_backups = json_decode($router['backup_endpoints'], true);
+        if (is_array($decoded_backups)) {
+            $bIdx = 1;
+            foreach ($decoded_backups as $bk) {
+                $bkIp = trim((string)($bk['ip'] ?? ''));
+                if ($bkIp === '') continue;
+                $bkPort = (int)($bk['port'] ?? 8728);
+                if ($bkPort <= 0 || $bkPort > 65535) $bkPort = 8728;
+                $endpoints[] = [
+                    'label' => 'Backup #' . $bIdx++,
+                    'ip'    => $bkIp,
+                    'port'  => $bkPort,
+                ];
             }
         }
-    } catch (\Throwable $e) {
-        $error_msg = "Exception: " . $e->getMessage();
     }
-    
-    // Disable debug on object before capture ends to prevent destructor from outputting 'Disconnected...'
-    $API->debug = false;
+
+    $connected_labels = [];
+    foreach ($endpoints as $ep) {
+        echo "=== Testing {$ep['label']}: {$ep['ip']}:{$ep['port']} ===\n";
+        $API = new \RouterosAPI();
+        $API->ignore_session_cache = true;
+        $API->disable_backup_failover = true;
+        $API->attempts = 1;
+        $API->timeout = 3;
+        $API->debug = true;
+        $API->port = $ep['port'];
+
+        $ep_success = false;
+        $ep_error = null;
+        $t0 = microtime(true);
+
+        try {
+            if (@$API->connect($ep['ip'], $router['username'], $router['password'])) {
+                $ep_success = true;
+                $connection_success = true;
+                $connected_labels[] = "{$ep['label']} ({$ep['ip']}:{$ep['port']})";
+                $API->disconnect();
+            } else {
+                $ep_error = "Connection failed";
+                if (isset($API->error_str) && !empty($API->error_str)) {
+                    $ep_error .= ": " . $API->error_str;
+                } elseif (isset($API->error_no)) {
+                    $ep_error .= " (Error #" . $API->error_no . ")";
+                }
+                if (empty($error_msg)) {
+                    $error_msg = $ep_error;
+                }
+            }
+        } catch (\Throwable $e) {
+            $ep_error = "Exception: " . $e->getMessage();
+            if (empty($error_msg)) {
+                $error_msg = $ep_error;
+            }
+        }
+
+        $latency_ms = (int)round((microtime(true) - $t0) * 1000);
+        // Disable debug on object before capture ends to prevent destructor from outputting 'Disconnected...'
+        $API->debug = false;
+
+        $endpoints_report[] = [
+            'label'      => $ep['label'],
+            'ip'         => $ep['ip'],
+            'port'       => $ep['port'],
+            'success'    => $ep_success,
+            'latency_ms' => $latency_ms,
+            'error'      => $ep_error,
+        ];
+        echo "\n";
+    }
 } else {
     $error_msg = "RouterosAPI class unavailable.";
 }
@@ -108,19 +164,23 @@ if (!empty($php_errors)) {
 }
 
 if ($connection_success) {
+    $ok_count = count(array_filter($endpoints_report, fn($e) => $e['success']));
+    $total_count = count($endpoints_report);
     echo json_encode([
-        'success' => true,
-        'message' => 'Connected successfully to ' . ($router['name'] ?? 'MikroTik Router'),
-        'error'   => null,
-        'debug'   => !empty($debug_output) ? trim($debug_output) : 'Connection established successfully.'
+        'success'          => true,
+        'message'          => 'Connected to ' . ($router['name'] ?? 'MikroTik Router') . " ({$ok_count}/{$total_count} endpoints reachable)",
+        'error'            => null,
+        'endpoints_report' => $endpoints_report,
+        'debug'            => !empty($debug_output) ? trim($debug_output) : 'Connection established successfully.'
     ]);
 } else {
     $final_error = !empty($error_msg) ? $error_msg : 'Connection failed to MikroTik router.';
     echo json_encode([
-        'success' => false,
-        'error'   => $final_error,
-        'message' => $final_error,
-        'debug'   => !empty($debug_output) ? trim($debug_output) : 'Could not connect to MikroTik router at ' . ($router['ip_address'] ?? 'unknown IP') . ':' . ($router['port'] ?? 8728)
+        'success'          => false,
+        'error'            => $final_error,
+        'message'          => $final_error,
+        'endpoints_report' => $endpoints_report,
+        'debug'            => !empty($debug_output) ? trim($debug_output) : 'Could not connect to MikroTik router at ' . ($router['ip_address'] ?? 'unknown IP') . ':' . ($router['port'] ?? 8728)
     ]);
 }
 exit;

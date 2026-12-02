@@ -13,7 +13,7 @@ if (!function_exists('initializeSchema')) {
         static $is_checked = false;
         if ($is_checked) return;
 
-        $schema_version = '2026120201'; // Sync this with the version in schema_migration_details.php
+        $schema_version = '2026120202'; // Sync this with the version in schema_migration_details.php
         $db = Database::getInstance();
 
         if (!isset($_GET['force_migration'])) {
