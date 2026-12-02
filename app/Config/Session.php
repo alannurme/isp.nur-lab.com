@@ -5,6 +5,7 @@ namespace Config;
 use CodeIgniter\Config\BaseConfig;
 use CodeIgniter\Session\Handlers\BaseHandler;
 use CodeIgniter\Session\Handlers\FileHandler;
+use CodeIgniter\Session\Handlers\RedisHandler;
 
 class Session extends BaseConfig
 {
@@ -125,4 +126,21 @@ class Session extends BaseConfig
      * seconds.
      */
     public int $lockMaxRetries = 300;
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        // Use Redis for sessions when Redis is available (eliminates file session locking)
+        if (class_exists('Redis')) {
+            try {
+                $redis = new \Redis();
+                if (@$redis->connect('127.0.0.1', 6379, 0.25)) {
+                    $redis->close();
+                    $this->driver = RedisHandler::class;
+                    $this->savePath = 'tcp://127.0.0.1:6379';
+                }
+            } catch (\Throwable $e) {}
+        }
+    }
 }

@@ -24,6 +24,17 @@ session_write_close();
 $type = $_GET['type'] ?? 'all';
 $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
 
+$logsCacheKey = 'company_dash_logs_' . $company_id . '_' . ($router_id ?: 0) . '_' . preg_replace('/[^a-z0-9_]/i', '', $type) . '_' . $limit;
+if (function_exists('cache')) {
+    try {
+        $cachedLogs = cache()->get($logsCacheKey);
+        if (!empty($cachedLogs)) {
+            echo $cachedLogs;
+            exit;
+        }
+    } catch (\Throwable $e) {}
+}
+
 $where = ["l.company_id = ?"];
 $params = [$company_id];
 
@@ -125,7 +136,11 @@ try {
         }, $logs);
     }
 
-    echo json_encode(['success' => true, 'data' => $processed_logs]);
+    $out = json_encode(['success' => true, 'data' => $processed_logs]);
+    if (function_exists('cache')) {
+        try { cache()->save($logsCacheKey, $out, 15); } catch (\Throwable $e) {}
+    }
+    echo $out;
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'error' => $e->getMessage()]);
 }

@@ -22,29 +22,11 @@ class Pwa extends BaseController
             $pwa_short_name       = trim($request->getPost('pwa_short_name') ?? '');
             $pwa_theme_color      = trim($request->getPost('pwa_theme_color') ?? '#6366f1');
             $pwa_background_color = trim($request->getPost('pwa_background_color') ?? '#0f172a');
+            $pwa_icon_url         = trim($request->getPost('pwa_icon_url') ?? '');
 
             try {
-                $icon = $request->getFile('pwa_icon');
-                if ($icon && $icon->isValid() && !$icon->hasMoved()) {
-                    $fcpath_upload_dir   = rtrim(FCPATH, '/\\') . '/assets/uploads/pwa/';
-                    $rootpath_upload_dir = rtrim(ROOTPATH, '/\\') . '/assets/uploads/pwa/';
-
-                    if (!is_dir($fcpath_upload_dir)) {
-                        @mkdir($fcpath_upload_dir, 0777, true);
-                    }
-                    if (!is_dir($rootpath_upload_dir)) {
-                        @mkdir($rootpath_upload_dir, 0777, true);
-                    }
-
-                    $ext = strtolower($icon->getClientExtension());
-                    if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp', 'ico'])) {
-                        $newName = 'pwa_icon_' . $company_id . '_' . time() . '.' . $ext;
-                        if ($icon->move($fcpath_upload_dir, $newName, true)) {
-                            @copy($fcpath_upload_dir . $newName, $rootpath_upload_dir . $newName);
-                            $icon_path = 'assets/uploads/pwa/' . $newName;
-                            $db->query("UPDATE companies SET pwa_icon = ? WHERE id = ?", [$icon_path, $company_id]);
-                        }
-                    }
+                if ($pwa_icon_url === '' || filter_var($pwa_icon_url, FILTER_VALIDATE_URL) || strpos($pwa_icon_url, 'assets/') === 0) {
+                    $db->query("UPDATE companies SET pwa_icon = ? WHERE id = ?", [$pwa_icon_url, $company_id]);
                 }
 
                 $db->query("UPDATE companies SET pwa_name = ?, pwa_short_name = ?, pwa_theme_color = ?, pwa_background_color = ? WHERE id = ?", [

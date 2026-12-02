@@ -51,41 +51,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phone = $_POST['phone'] ?? '';
     $address = $_POST['address'] ?? '';
     $timezone = $_POST['timezone'] ?? 'Asia/Dhaka';
+    $logo_url = trim($_POST['logo_url'] ?? '');
 
     try {
-        // Handle Logo Upload
-        $logo_path = null;
-        if (isset($_FILES['logo']) && $_FILES['logo']['error'] === UPLOAD_ERR_OK) {
-            $fcpath_upload_dir   = (defined('FCPATH') ? rtrim(FCPATH, '/\\') : $project_root . 'public') . '/assets/uploads/logos/';
-            $rootpath_upload_dir = $project_root . 'assets/uploads/logos/';
-
-            if (!is_dir($fcpath_upload_dir)) {
-                @mkdir($fcpath_upload_dir, 0777, true);
-            }
-            if (!is_dir($rootpath_upload_dir)) {
-                @mkdir($rootpath_upload_dir, 0777, true);
-            }
-
-            $file_ext = strtolower(pathinfo($_FILES['logo']['name'], PATHINFO_EXTENSION));
-            $allowed_exts = ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp'];
-            if (!in_array($file_ext, $allowed_exts)) {
-                throw new Exception("Invalid logo file type. Only JPG, JPEG, PNG, GIF, SVG, and WEBP allowed.");
-            }
-            $new_filename = 'logo_' . $company_id . '_' . time() . '.' . $file_ext;
-
-            if (move_uploaded_file($_FILES['logo']['tmp_name'], $fcpath_upload_dir . $new_filename)) {
-                @copy($fcpath_upload_dir . $new_filename, $rootpath_upload_dir . $new_filename);
-                $logo_path = 'assets/uploads/logos/' . $new_filename;
-                // Update logo in DB
-                $db->exec("UPDATE companies SET logo = ? WHERE id = ?", [$logo_path, $company_id]);
-            } elseif (move_uploaded_file($_FILES['logo']['tmp_name'], $rootpath_upload_dir . $new_filename)) {
-                @copy($rootpath_upload_dir . $new_filename, $fcpath_upload_dir . $new_filename);
-                $logo_path = 'assets/uploads/logos/' . $new_filename;
-                // Update logo in DB
-                $db->exec("UPDATE companies SET logo = ? WHERE id = ?", [$logo_path, $company_id]);
-            } else {
-                $error_msg = "Failed to upload logo.";
-            }
+        if ($logo_url === '' || filter_var($logo_url, FILTER_VALIDATE_URL) || strpos($logo_url, 'assets/') === 0) {
+            $db->exec("UPDATE companies SET logo = ? WHERE id = ?", [$logo_url, $company_id]);
         }
 
         // Update other info
@@ -316,21 +286,48 @@ if ($company) {
                             }
                         }
                         ?>
+                        <?php
+                        $logo_val = $company['logo'] ?? '';
+                        $logo_src = '';
+                        $has_logo = false;
+                        if (!empty($logo_val)) {
+                            if (preg_match('/^https?:\/\//i', $logo_val)) {
+                                $logo_src = $logo_val;
+                                $has_logo = true;
+                            } elseif (file_exists($project_root . $logo_val) || (defined('FCPATH') && file_exists(rtrim(FCPATH, '/\\') . '/' . $logo_val))) {
+                                $logo_src = base_url($logo_val);
+                                $has_logo = true;
+                            }
+                        }
+                        ?>
                         <?php if ($has_logo): ?>
-                            <img id="logo-img" src="<?= base_url(htmlspecialchars($company['logo'])) ?>" alt="Logo">
+                            <img id="logo-img" src="<?= htmlspecialchars($logo_src) ?>" alt="Logo">
                         <?php else: ?>
                             <img id="logo-img" src="" alt="Logo" style="display:none;">
                             <i id="logo-icon" class="fas fa-image fa-2x" style="color: var(--text-muted);"></i>
                         <?php endif; ?>
                     </div>
-                    <div>
-                        <label for="logo" class="filter-btn active" style="display: inline-flex; align-items:center; gap:8px; cursor: pointer; border:none; height:38px;">
-                            <i class="fas fa-upload"></i> Upload New Logo
-                        </label>
-                        <input type="file" id="logo" name="logo" hidden accept="image/*">
-                        <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">Recommended size: 200x200px. PNG or JPG.</p>
+                    <div style="flex:1; min-width:240px;">
+                        <label style="font-size:12px; font-weight:600; display:block; margin-bottom:6px;"><i class="fas fa-link" style="color:var(--primary); margin-right:5px;"></i> Company Logo Image URL (JPG / PNG / WebP)</label>
+                        <input type="url" id="logo_url" name="logo_url" class="input-field" value="<?= htmlspecialchars($logo_val) ?>" placeholder="https://example.com/logo.jpg" style="border-radius:10px; width:100%;" oninput="previewLogoUrl(this.value)">
+                        <p style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">যেকোনো JPG, PNG বা ওয়েব ইমেজ লিংক পেস্ট করুন।</p>
                     </div>
                 </div>
+                <script>
+                function previewLogoUrl(val) {
+                    const img = document.getElementById('logo-img');
+                    const icon = document.getElementById('logo-icon');
+                    const trimmed = (val || '').trim();
+                    if (trimmed && /^https?:\/\//i.test(trimmed)) {
+                        img.src = trimmed;
+                        img.style.display = 'block';
+                        if (icon) icon.style.display = 'none';
+                    } else if (!trimmed) {
+                        img.style.display = 'none';
+                        if (icon) icon.style.display = 'block';
+                    }
+                }
+                </script>
 
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom:20px;">
                     <div style="display:flex; flex-direction:column; gap:6px;">

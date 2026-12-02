@@ -15,6 +15,18 @@ if (!class_exists('Database')) {
 
 $db = Database::getInstance();
 $company_id = $_SESSION['company_id'];
+session_write_close();
+
+$cacheKey = 'company_dash_analytics_' . $company_id;
+if (function_exists('cache')) {
+    try {
+        $cached = cache()->get($cacheKey);
+        if (!empty($cached)) {
+            echo $cached;
+            exit;
+        }
+    } catch (\Throwable $e) {}
+}
 
 // 1. Last 7 Days Revenue
 $revenue_data = [];
@@ -46,7 +58,7 @@ try {
                                         LIMIT 5", [$company_id]);
 } catch (Exception $e) {}
 
-echo json_encode([
+$out = json_encode([
     'success' => true,
     'revenue' => [
         'labels' => $labels,
@@ -55,3 +67,7 @@ echo json_encode([
     'top_packages' => $top_packages,
     'activities' => $recent_activities
 ]);
+if (function_exists('cache')) {
+    try { cache()->save($cacheKey, $out, 60); } catch (\Throwable $e) {}
+}
+echo $out;

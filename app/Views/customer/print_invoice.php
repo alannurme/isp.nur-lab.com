@@ -39,7 +39,7 @@ $customer_user = $db->fetchOne("SELECT * FROM users WHERE id = ? AND company_id 
 // Fetch company details
 $company = $db->fetchOne("SELECT * FROM companies WHERE id = ?", [$company_id]);
 $site_name = $company['company_name'] ?? 'NUR LAB ISP';
-$logo_path = !empty($company['logo']) ? (function_exists('base_url') ? base_url($company['logo']) : '../' . $company['logo']) : (function_exists('base_url') ? base_url('assets/img/logo.png') : '../assets/img/logo.png');
+$logo_path = !empty($company['logo']) ? (preg_match('/^https?:\/\//i', $company['logo']) ? $company['logo'] : (function_exists('base_url') ? base_url($company['logo']) : '../' . $company['logo'])) : (function_exists('base_url') ? base_url('assets/img/logo.png') : '../assets/img/logo.png');
 ?>
 <!DOCTYPE html>
 <html lang="en">

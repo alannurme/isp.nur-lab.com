@@ -38,7 +38,7 @@ $company_name = $company['company_name'] ?? 'ISP Service';
 
 $logo_url = '';
 if (!empty($company['logo'])) {
-    $logo_url = function_exists('base_url') ? base_url($company['logo']) : '../' . $company['logo'];
+    $logo_url = preg_match('/^https?:\/\//i', $company['logo']) ? $company['logo'] : (function_exists('base_url') ? base_url($company['logo']) : '../' . $company['logo']);
 }
 
 $is_paid = (($sale['payment_status'] ?? 'paid') === 'paid') && ($sale['reversed'] != 1);

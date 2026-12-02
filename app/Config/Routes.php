@@ -592,10 +592,6 @@ $routes->group('api', function ($routes) {
     $routes->match(['get', 'post'], 'announcement/index', 'Company\Announcement::index');
     $routes->match(['get', 'post'], 'announcement/index.php', 'Company\Announcement::index');
 
-    $routes->match(['get', 'post'], 'documents', 'Company\Documents::index');
-    $routes->match(['get', 'post'], 'documents/index', 'Company\Documents::index');
-    $routes->match(['get', 'post'], 'documents/index.php', 'Company\Documents::index');
-
     $routes->match(['get', 'post'], 'settings/portal_links', 'Company\Settings\PortalLinks::index');
     $routes->match(['get', 'post'], 'settings/portal_links.php', 'Company\Settings\PortalLinks::index');
 
@@ -849,8 +845,6 @@ $routes->group('company', function ($routes) {
     $routes->match(['get', 'post'], 'tools.php', 'Company\Tools::index');
     $routes->match(['get', 'post'], 'vouchers', 'Company\Vouchers::index');
     $routes->match(['get', 'post'], 'vouchers.php', 'Company\Vouchers::index');
-    $routes->match(['get', 'post'], 'documents', 'Company\Documents::index');
-    $routes->match(['get', 'post'], 'documents.php', 'Company\Documents::index');
     $routes->match(['get', 'post'], 'network_diagram', 'Company\NetworkDiagram::index');
     $routes->match(['get', 'post'], 'network_diagram.php', 'Company\NetworkDiagram::index');
     $routes->match(['get', 'post'], 'olt', 'Company\Olt::index');

@@ -49,36 +49,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $pwa_short_name = $_POST['pwa_short_name'] ?? '';
     $pwa_theme_color = $_POST['pwa_theme_color'] ?? '#6366f1';
     $pwa_background_color = $_POST['pwa_background_color'] ?? '#0f172a';
+    $pwa_icon_url = trim($_POST['pwa_icon_url'] ?? '');
 
     try {
-        // Handle Icon Upload
-        if (isset($_FILES['pwa_icon']) && $_FILES['pwa_icon']['error'] === UPLOAD_ERR_OK) {
-            $fcpath_upload_dir   = (defined('FCPATH') ? rtrim(FCPATH, '/\\') : $project_root . 'public') . '/assets/uploads/pwa/';
-            $rootpath_upload_dir = $project_root . 'assets/uploads/pwa/';
-
-            if (!is_dir($fcpath_upload_dir)) {
-                @mkdir($fcpath_upload_dir, 0777, true);
-            }
-            if (!is_dir($rootpath_upload_dir)) {
-                @mkdir($rootpath_upload_dir, 0777, true);
-            }
-
-            $file_ext = strtolower(pathinfo($_FILES['pwa_icon']['name'], PATHINFO_EXTENSION));
-            $allowed_exts = ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp', 'ico'];
-            if (!in_array($file_ext, $allowed_exts)) {
-                throw new Exception("Invalid PWA icon file type. Only JPG, JPEG, PNG, GIF, SVG, WEBP, and ICO allowed.");
-            }
-            $new_filename = 'pwa_icon_' . $company_id . '_' . time() . '.' . $file_ext;
-
-            if (move_uploaded_file($_FILES['pwa_icon']['tmp_name'], $fcpath_upload_dir . $new_filename)) {
-                @copy($fcpath_upload_dir . $new_filename, $rootpath_upload_dir . $new_filename);
-                $icon_path = 'assets/uploads/pwa/' . $new_filename;
-                $db->exec("UPDATE companies SET pwa_icon = ? WHERE id = ?", [$icon_path, $company_id]);
-            } elseif (move_uploaded_file($_FILES['pwa_icon']['tmp_name'], $rootpath_upload_dir . $new_filename)) {
-                @copy($rootpath_upload_dir . $new_filename, $fcpath_upload_dir . $new_filename);
-                $icon_path = 'assets/uploads/pwa/' . $new_filename;
-                $db->exec("UPDATE companies SET pwa_icon = ? WHERE id = ?", [$icon_path, $company_id]);
-            }
+        if ($pwa_icon_url === '' || filter_var($pwa_icon_url, FILTER_VALIDATE_URL) || strpos($pwa_icon_url, 'assets/') === 0) {
+            $db->exec("UPDATE companies SET pwa_icon = ? WHERE id = ?", [$pwa_icon_url, $company_id]);
         }
 
         $db->exec(
@@ -254,9 +229,9 @@ if ($company) {
                 </div>
 
                 <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:24px;">
-                    <label style="font-size:12px; font-weight:600;">PWA Icon (PNG, 512x512 recommended)</label>
-                    <input type="file" name="pwa_icon" accept="image/png, image/jpeg" class="input-field" style="border-radius:10px; padding:8px 12px; height:42px;">
-                    <small style="color: var(--text-muted); display: block; margin-top: 5px;">If not set, it will automatically use your Company Logo.</small>
+                    <label style="font-size:12px; font-weight:600;"><i class="fas fa-link" style="color:var(--primary); margin-right:5px;"></i> PWA Icon Image URL (JPG / PNG / WebP)</label>
+                    <input type="url" name="pwa_icon_url" value="<?= htmlspecialchars($company['pwa_icon'] ?? '') ?>" placeholder="https://example.com/icon.jpg" class="input-field" style="border-radius:10px; padding:8px 12px; height:42px;">
+                    <small style="color: var(--text-muted); display: block; margin-top: 5px;">যেকোনো ইমেজ লিংক পেস্ট করুন। খালি রাখলে কোম্পানির লোগো অটোমেটিক ব্যবহৃত হবে।</small>
                 </div>
 
                 <div style="display:flex; justify-content:flex-end;">
@@ -267,8 +242,12 @@ if ($company) {
             <div class="preview-box">
                 <h4 style="margin: 0 0 10px 0; font-size:14px; font-weight:700; color: var(--primary);"><i class="fas fa-mobile-alt" style="margin-right:6px;"></i>PWA Info Details</h4>
                 <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px; line-height:1.4;">These settings directly affect the Progressive Web App manifest. Once saved, users who have already installed the app may see updates within 24-48 hours depending on their browser.</p>
+                <?php
+                $raw_pwa_img = !empty($company['pwa_icon']) ? $company['pwa_icon'] : ($company['logo'] ?: 'assets/img/logo.png');
+                $pwa_img_src = preg_match('/^https?:\/\//i', $raw_pwa_img) ? $raw_pwa_img : base_url($raw_pwa_img);
+                ?>
                 <div style="display: flex; gap: 12px; align-items: center; background: rgba(0,0,0,0.1); border:1px solid var(--glass-border); padding: 14px; border-radius: 12px;">
-                    <img src="<?= base_url(!empty($company['pwa_icon']) ? $company['pwa_icon'] : ($company['logo'] ?: 'assets/img/logo.png')) ?>" style="width: 40px; height: 40px; border-radius: 8px; object-fit: contain;">
+                    <img src="<?= htmlspecialchars($pwa_img_src) ?>" style="width: 40px; height: 40px; border-radius: 8px; object-fit: contain;">
                     <div>
                         <div style="font-weight: 700; font-size: 14px; color:var(--text-main);"><?= htmlspecialchars($company['pwa_name'] ?? 'ISP App') ?></div>
                         <div style="font-size: 11px; color: var(--text-muted);">Installable Web Application</div>

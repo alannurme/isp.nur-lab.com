@@ -24,29 +24,11 @@ class General extends BaseController
             $phone          = trim($request->getPost('phone') ?? '');
             $address        = trim($request->getPost('address') ?? '');
             $timezone       = trim($request->getPost('timezone') ?? 'Asia/Dhaka');
+            $logo_url       = trim($request->getPost('logo_url') ?? '');
 
             try {
-                $logo = $request->getFile('logo');
-                if ($logo && $logo->isValid() && !$logo->hasMoved()) {
-                    $fcpath_upload_dir   = rtrim(FCPATH, '/\\') . '/assets/uploads/logos/';
-                    $rootpath_upload_dir = rtrim(ROOTPATH, '/\\') . '/assets/uploads/logos/';
-
-                    if (!is_dir($fcpath_upload_dir)) {
-                        @mkdir($fcpath_upload_dir, 0777, true);
-                    }
-                    if (!is_dir($rootpath_upload_dir)) {
-                        @mkdir($rootpath_upload_dir, 0777, true);
-                    }
-
-                    $ext = strtolower($logo->getClientExtension());
-                    if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp'])) {
-                        $newName = 'logo_' . $company_id . '_' . time() . '.' . $ext;
-                        if ($logo->move($fcpath_upload_dir, $newName, true)) {
-                            @copy($fcpath_upload_dir . $newName, $rootpath_upload_dir . $newName);
-                            $logo_path = 'assets/uploads/logos/' . $newName;
-                            $db->query("UPDATE companies SET logo = ? WHERE id = ?", [$logo_path, $company_id]);
-                        }
-                    }
+                if ($logo_url === '' || filter_var($logo_url, FILTER_VALIDATE_URL) || strpos($logo_url, 'assets/') === 0) {
+                    $db->query("UPDATE companies SET logo = ? WHERE id = ?", [$logo_url, $company_id]);
                 }
 
                 $db->query("UPDATE companies SET company_name = ?, contact_person = ?, email = ?, phone = ?, address = ?, timezone = ? WHERE id = ?", [

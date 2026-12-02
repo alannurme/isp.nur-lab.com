@@ -42,7 +42,7 @@ function has_role_permission($role, $permission_key) {
                 'resellers' => true, 'vouchers' => true, 'admin_recharge' => true, 'recharge_history' => true,
                 'sms' => true, 'billing' => true, 'reports' => true, 'ip_logs' => true,
                 'staff' => true, 'inventory' => true, 'tools' => true, 'support' => true,
-                'announcement' => true, 'documents' => true, 'portal_links' => true
+                'announcement' => true, 'portal_links' => true
             ],
             'manager' => [
                 'dashboard' => true, 'branch_switch' => true, 'settings' => false, 'appearance' => false,
@@ -53,7 +53,7 @@ function has_role_permission($role, $permission_key) {
                 'resellers' => true, 'vouchers' => true, 'admin_recharge' => true, 'recharge_history' => true,
                 'sms' => true, 'billing' => false, 'reports' => true, 'ip_logs' => true,
                 'staff' => false, 'inventory' => true, 'tools' => true, 'support' => true,
-                'announcement' => true, 'documents' => true, 'portal_links' => true
+                'announcement' => true, 'portal_links' => true
             ],
             'staff' => [
                 'dashboard' => true, 'branch_switch' => false, 'settings' => false, 'appearance' => false,
@@ -64,7 +64,7 @@ function has_role_permission($role, $permission_key) {
                 'resellers' => false, 'vouchers' => true, 'admin_recharge' => true, 'recharge_history' => true,
                 'sms' => true, 'billing' => false, 'reports' => false, 'ip_logs' => false,
                 'staff' => false, 'inventory' => true, 'tools' => true, 'support' => true,
-                'announcement' => true, 'documents' => true, 'portal_links' => true
+                'announcement' => true, 'portal_links' => true
             ]
         ];
         
@@ -712,16 +712,23 @@ try {
                 <div class="sidebar-header-circle" style="width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%); border: 1px solid rgba(255, 255, 255, 0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);">
                     <?php 
                     $sb_has_logo = false;
+                    $sb_logo_src = '';
                     if (!empty($company['logo'])) {
-                        $sb_file1 = (defined('ROOTPATH') ? ROOTPATH : $project_root) . $company['logo'];
-                        $sb_file2 = (defined('ROOTPATH') ? ROOTPATH . 'public/' : $project_root . 'public/') . $company['logo'];
-                        if (file_exists($sb_file1) || file_exists($sb_file2)) {
+                        if (preg_match('/^https?:\/\//i', $company['logo'])) {
                             $sb_has_logo = true;
+                            $sb_logo_src = $company['logo'];
+                        } else {
+                            $sb_file1 = (defined('ROOTPATH') ? ROOTPATH : $project_root) . $company['logo'];
+                            $sb_file2 = (defined('ROOTPATH') ? ROOTPATH . 'public/' : $project_root . 'public/') . $company['logo'];
+                            if (file_exists($sb_file1) || file_exists($sb_file2)) {
+                                $sb_has_logo = true;
+                                $sb_logo_src = function_exists('base_url') ? base_url($company['logo']) : ('../' . $rel_base . ($company['logo'] ?? ''));
+                            }
                         }
                     }
                     ?>
                     <?php if ($sb_has_logo): ?>
-                        <img src="<?= function_exists('base_url') ? base_url($company['logo']) : ('../' . $rel_base . ($company['logo'] ?? '')) ?>" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">
+                        <img src="<?= htmlspecialchars($sb_logo_src) ?>" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">
                     <?php else: ?>
                         <i class="fas fa-wifi" style="color: #6366f1; font-size: 18px;"></i>
                     <?php endif; ?>
@@ -1535,13 +1542,6 @@ $pos = strpos($script_name, '/company/');
             <a href="<?= cb_url('announcement.php') ?>"
                 class="nav-link <?= $current_page === 'announcement.php' ? 'active' : '' ?>">
                 <i class="fas fa-bullhorn"></i> Announcement
-            </a>
-            <?php endif; ?>
-
-            <?php if (has_role_permission($_SESSION['actual_role'] ?? 'company_admin', 'documents')): ?>
-            <a href="<?= cb_url('documents/index.php') ?>"
-                class="nav-link <?= $current_dir === 'documents' ? 'active' : '' ?>">
-                <i class="fas fa-file-alt"></i> Documents
             </a>
             <?php endif; ?>
 

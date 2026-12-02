@@ -48,7 +48,7 @@ $company_name = $company['company_name'] ?? $site_name;
 $company_logo = !empty($company['logo']) ? $company['logo'] : $site_logo;
 
 $root_dir = defined('ROOTPATH') ? ROOTPATH : __DIR__ . '/';
-if (!file_exists($root_dir . ltrim($company_logo, '/')) && !file_exists(__DIR__ . '/' . ltrim($company_logo, '/'))) {
+if (!preg_match('/^https?:\/\//i', $company_logo) && !file_exists($root_dir . ltrim($company_logo, '/')) && !file_exists(__DIR__ . '/' . ltrim($company_logo, '/'))) {
     $company_logo = 'assets/img/logo.png';
 }
 if (!file_exists($root_dir . ltrim($site_logo, '/')) && !file_exists(__DIR__ . '/' . ltrim($site_logo, '/'))) {

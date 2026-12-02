@@ -606,10 +606,15 @@ if (!function_exists('formatBytes')) {
                 <!-- Logo -->
                 <div class="dt-brand-item">
                     <div class="dt-brand-item-label">Active Hotspot Logo</div>
-                    <?php if (!empty($company['logo']) && file_exists(realpath(ROOTPATH . $company['logo']))): ?>
+                    <?php
+                    $ht_logo_val = $company['logo'] ?? '';
+                    $ht_has_logo = !empty($ht_logo_val) && (preg_match('/^https?:\/\//i', $ht_logo_val) || file_exists(realpath(ROOTPATH . $ht_logo_val)));
+                    $ht_logo_src = $ht_has_logo ? (preg_match('/^https?:\/\//i', $ht_logo_val) ? $ht_logo_val : (function_exists('base_url') ? base_url($ht_logo_val) : '../../' . $ht_logo_val)) : '';
+                    ?>
+                    <?php if ($ht_has_logo): ?>
                         <div style="display:flex; align-items:center; gap:14px; margin-top:4px;">
                             <div style="width:48px; height:48px; background:var(--card-bg); border:1px solid var(--glass-border); border-radius:10px; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:4px;">
-                                <img src="<?= function_exists('base_url') ? base_url($company['logo']) : '../../' . htmlspecialchars($company['logo']) ?>" style="max-width:100%; max-height:100%; object-fit:contain;">
+                                <img src="<?= htmlspecialchars($ht_logo_src) ?>" style="max-width:100%; max-height:100%; object-fit:contain;">
                             </div>
                             <div>
                                 <span class="dt-applied-badge" style="margin-bottom:4px; display:inline-flex;"><i class="fas fa-check-circle"></i> Custom Logo Active</span>
