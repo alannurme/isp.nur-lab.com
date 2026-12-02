@@ -1,0 +1,12 @@
+CRITICAL - 2026-10-26 15:33:36 --> ErrorException: Uncaught CodeIgniter\Exceptions\PageNotFoundException: Can't find a route for 'CLI: /'. in C:\xampp\htdocs\isp.nur-lab.com\system\CodeIgniter.php:1024
+Stack trace:
+#0 C:\xampp\htdocs\isp.nur-lab.com\system\CodeIgniter.php(1024): CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Can't find a ro...')
+#1 C:\xampp\htdocs\isp.nur-lab.com\system\CodeIgniter.php(369): CodeIgniter\CodeIgniter->display404errors(Object(CodeIgniter\Exceptions\PageNotFoundException))
+#2 C:\xampp\htdocs\isp.nur-lab.com\system\Boot.php(417): CodeIgniter\CodeIgniter->run()
+#3 C:\xampp\htdocs\isp.nur-lab.com\system\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#4 Command line code(1): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#5 {main}
+  thrown
+[Method: CLI, Route: /]
+in SYSTEMPATH\CodeIgniter.php on line 1024.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->shutdownHandler()

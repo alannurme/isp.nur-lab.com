@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="zxx">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="Axoma">
+    <meta name="keywords" content="Axoma">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>NUR-LAB</title>
+    $(if refresh-timeout)
+    <meta http-equiv="refresh" content="$(refresh-timeout-secs)">
+    $(endif)
+    <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
+    <link href="static/plugin/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="static/plugin/themify-icons/themify-icons.css" rel="stylesheet">
+    <link href="static/css/style.css" rel="stylesheet">
+    <link href="static/css/color/default.css" rel="stylesheet" id="color_theme">
+  </head>
+
+  <body data-spy="scroll" data-target="#navbar" data-offset="98">
+    <div id="loading">
+      <div class="load-circle"><span class="one"></span></div>
+    </div>
+    <header class="fixed-header">
+      <nav class="navbar header-nav navbar-expand-lg">
+        <div class="container">
+          <a class="navbar-brand" href="#" style="display: flex; align-items: center; gap: 8px; text-decoration: none;">
+            <img class="light-logo" src="static/img/logo.png" title="" alt="" style="max-height: 40px; width: auto; object-fit: contain;">
+            <img class="dark-logo" src="static/img/logo.png" title="" alt="" style="max-height: 40px; width: auto; object-fit: contain;">
+            <span style="font-weight: 600; font-size: 17px; color: inherit; letter-spacing: 3.5px; text-transform: uppercase; font-family: 'Space Grotesk', 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; vertical-align: middle; line-height: 1; text-shadow: 0 1px 2px rgba(0,0,0,0.05);">NUR-LAB</span>
+          </a>
+          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+              <span></span>
+              <span></span>
+              <span></span>
+          </button>
+          <div class="collapse navbar-collapse justify-content-end" id="navbar">
+            <ul class="navbar-nav ml-auto align-items-center">
+              <li><a class="nav-link active" href="#home">Home</a></li>
+              <li><a class="nav-link" href="#price">Price</a></li>
+              <li><a class="nav-link" href="#contact">Contact</a></li>
+              <li><a class="nav-link nav-portal-btn" href="https://isp.nur-lab.com/login.php" target="_blank">Customer Portal</a></li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <section id="home" class="home-banner-03 theme-bg bg-effect-box">
+        <div class="bg-effect bg-cover" style="background-image: url(static/img/banner-effect-6.svg);"></div>
+        <div id="particles_effect" class="particles-effect"></div>
+        <div class="container">
+          <div class="row align-items-center justify-content-center p-100px-tb sm-p-60px-b">
+            <div class="col-lg-5 md-p-30px-tb">
+              <h5 class="white-color">NUR-LAB WIFIZONE</h5>
+              <h1 class="font-alt white-color">Login Hotspot</h1>
+              <p class="white-color-light">Login Hotspot</p>
+              
+              <div class="card-block py-lg px-md" style="color:aliceblue">
+                <table class="table">
+                  <tbody class="align-l">
+                    <tr>
+                      <td>Username</td>
+                      <td>$(username)</td>
+                    </tr>
+                    <tr>
+                      <td>IP Address</td>
+                      <td>$(ip)</td>
+                    </tr>
+                    <tr>
+                      <td>MAC Address</td>
+                      <td>$(mac)</td>
+                    </tr>
+                    $(if session-time-left)
+                    <tr>
+                      <td>Connected / left</td>
+                      <td>$(uptime) / $(session-time-left)</td>
+                    </tr>
+                    $(else)
+                    <tr>
+                      <td>Connected</td>
+                      <td>$(uptime)</td>
+                    </tr>
+                    $(endif)
+                    <tr>
+                      <td>Download / Upload</td>
+                      <td>$(bytes-out-nice) / $(bytes-in-nice)</td>
+                    </tr>
+                    $(if limit-bytes-total)
+                    <tr>
+                      <td>Remaining Data</td>
+                      <td>$(if limit-bytes-total) 
+                        <script language=javascript>result = ($(limit-bytes-total)/1000000).toFixed(2)
+                        document.write(result)</script> MiB
+                        $(endif)
+                        $(if limit-bytes-total == '')Unlimited$(endif)</td>
+                    </tr>
+                    $(else)
+                    <tr>
+                      <td>Expired</td>
+                      <td id="expire-date-val">Loading...</td>
+                    </tr>
+                    $(endif)
+                    $(if refresh-timeout)
+                    <tr>
+                      <td>Status refresh</td>
+                      <td>$(refresh-timeout)</td>
+                    </tr>
+                    $(endif)
+                  </tbody>
+                </table>
+                <form action="$(link-logout)" name="logout" method="post" style="text-align: center; margin-top: 20px;">
+                  $(if erase-cookie)
+                  <input type="hidden" name="erase-cookie" value="on">
+                  $(endif)
+                  <button type="submit" class="btn btn-theme" style="width: 100%;">LOGOUT</button>
+                </form>
+              </div>
+            </div> 
+            <div class="col-lg-7 text-center p-50px-l">
+              <img src="static/img/home-banner-7.svg" title="" alt="">
+            </div>
+          </div> 
+        </div>
+      </section>
+
+      <section id="price" class="section shapes-section gray-bg">
+        <div class="container">
+            <div class="row m-45px-b sm-m-25px-b">
+                <div class="col-lg-5 col-md-10">
+                  <div class="section-title-01">
+                    <h2 class="dark-color font-alt">PACKAGE LIST</h2>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+              <!-- VOUCHER_PACKAGES_START -->
+              <div class="col-md-6 col-lg-4 m-15px-tb">
+                <div class="price-table-01">
+                  <div class="price-header">
+                    <h4 class="price-title font-alt dark-color">Premium</h4>
+                    <p>HOME Conection</p>
+                    <div class="price-value theme-color"><span>BDT</span>500<span class="mo">/MONTH</span></div>
+                  </div>
+                  <div class="price-body">
+                    <ul>
+                      <li>Speed 5 Mbps</li>
+                      <li>Unlimited data</li>
+                      <li>-</li>
+                      <li>-</li>
+                    </ul>
+                  </div>
+                  <div class="price-footer">
+                    <a href="#" class="btn btn-theme">BUY</a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6 col-lg-4 m-15px-tb">
+                <div class="price-table-01 theme-bg active">
+                  <div class="price-header">
+                    <h4 class="price-title font-alt white-color">Standard&nbsp;</h4>
+                    <p class="white-color-light">For Singel User</p>
+                    <div class="price-value white-color"><span>BDT&nbsp;</span>150<span class="mo">/MONTH</span></div>
+                  </div>
+                  <div class="price-body">
+                    <ul class="white-color-light">
+                      <li>Speed 5 Mbps</li>
+                      <li>Unlimited data</li>
+                      <li>1 Device Only</li>
+                      <li>-</li>
+                    </ul>
+                  </div>
+                  <div class="price-footer">
+                    <a href="#" class="btn btn-t-white">BUY</a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6 col-lg-4 m-15px-tb">
+                <div class="price-table-01">
+                  <div class="price-header">
+                    <h4 class="price-title font-alt dark-color">Silver</h4>
+                    <p>For Personal User</p>
+                    <div class="price-value theme-color"><span>BDT</span>100<span class="mo">/15 Days</span></div>
+                  </div>
+                  <div class="price-body">
+                    <ul>
+                      <li>Speed 5Mbps</li>
+                      <li>Unlimited data</li>
+                      <li>1 Device Only</li>
+                      <li>-&nbsp;</li>
+                    </ul>
+                  </div>
+                  <div class="price-footer">
+                    <a href="#" class="btn btn-theme">BUY</a>
+                  </div>
+                </div>
+              </div>
+				  
+              <div class="col-md-6 col-lg-4 m-15px-tb">
+                <div class="price-table-01 theme-bg active">
+                  <div class="price-header">
+                    <h4 class="price-title font-alt white-color">Silver-2</h4>
+                    <p class="white-color-light">For Singel User</p>
+                    <div class="price-value white-color"><span>BDT&nbsp;</span>70<span class="mo">/7 Days</span></div>
+                  </div>
+                  <div class="price-body">
+                    <ul class="white-color-light">
+                      <li>Speed 5 Mbps</li>
+                      <li>Unlimited data</li>
+                      <li>1 Device Only</li>
+                      <li>-</li>
+                    </ul>
+                  </div>
+                  <div class="price-footer">
+                    <a href="#" class="btn btn-t-white">BUY</a>
+                  </div>
+                </div>
+              </div>				  
+				  
+              <div class="col-md-6 col-lg-4 m-15px-tb">
+                <div class="price-table-01">
+                  <div class="price-header">
+                    <h4 class="price-title font-alt dark-color">Silver-3</h4>
+                    <p>For Personal User</p>
+                    <div class="price-value theme-color"><span>BDT</span>50<span class="mo">/3 Days</span></div>
+                  </div>
+                  <div class="price-body">
+                    <ul>
+                      <li>Speed 5Mbps</li>
+                      <li>Unlimited data</li>
+                      <li>1 Device Only</li>
+                      <li>-&nbsp;</li>
+                    </ul>
+                  </div>
+                  <div class="price-footer">
+                    <a href="#" class="btn btn-theme">BUY</a>
+                  </div>
+                </div>
+              </div>				  
+				  
+              <div class="col-md-6 col-lg-4 m-15px-tb">
+                <div class="price-table-01 theme-bg active">
+                  <div class="price-header">
+                    <h4 class="price-title font-alt white-color">Silver-4</h4>
+                    <p class="white-color-light">For Singel User</p>
+                    <div class="price-value white-color"><span>BDT&nbsp;</span>20<span class="mo">/1 Days</span></div>
+                  </div>
+                  <div class="price-body">
+                    <ul class="white-color-light">
+                      <li>Speed 5 Mbps</li>
+                      <li>Unlimited data</li>
+                      <li>1 Device Only</li>
+                      <li>-</li>
+                    </ul>
+                  </div>
+                  <div class="price-footer">
+                    <a href="#" class="btn btn-t-white">BUY</a>
+                  </div>
+                </div>
+              </div>				  
+              <!-- VOUCHER_PACKAGES_END -->
+          </div>
+        </div>
+        <div class="shapes-box">
+          <span data-parallax='{"x": 150, "y": -20, "rotateZ":500}'>
+              <img src="static/img/fl-shape-1.png" title="" alt="">
+          </span>
+          <span data-parallax='{"x": 250, "y": 150, "rotateZ":500}'>
+              <img src="static/img/fl-shape-2.png" title="" alt="">
+          </span>
+          <span data-parallax='{"x": -180, "y": 80, "rotateY":2000}'>
+              <img src="static/img/fl-shape-3.png" title="" alt="">
+          </span>
+          <span data-parallax='{"x": -20, "y": 180}'>
+              <img src="static/img/fl-shape-4.png" title="" alt="">
+          </span>
+          <span data-parallax='{"x": 300, "y": 70}'>
+              <img src="static/img/fl-shape-5.png" title="" alt="">
+          </span>
+          <span data-parallax='{"x": 250, "y": 180, "rotateZ":1500}'>
+              <img src="static/img/fl-shape-6.png" title="" alt="">
+          </span>
+          <span data-parallax='{"x": 180, "y": 10, "rotateZ":2000}'>
+              <img src="static/img/fl-shape-7.png" title="" alt="">
+          </span>
+          <span data-parallax='{"x": 60, "y": -100}'>
+              <img src="static/img/fl-shape-9.png" title="" alt="">
+          </span>
+          <span data-parallax='{"x": -30, "y": 150, "rotateZ":1500}'>
+              <img src="static/img/fl-shape-10.png" title="" alt="">
+          </span>
+      </div>
+      </section>
+
+      <section id="contact" class="section">
+        <div class="container">
+          <div class="row m-45px-b sm-m-25px-b">
+            <div class="col-lg-5 col-md-10">
+              <div class="section-title-01">
+                <h2 class="dark-color font-alt">Contact</h2>
+              </div>
+            </div>
+          </div>
+
+          <div class="row justify-content-center">
+            <div class="col-md-6 col-sm-12 m-15px-tb">
+              <div class="contact-info">
+                <i class="theme-color ti-mobile"></i>
+                <h6 class="dark-color font-alt">Mobile</h6>
+                <p>+8801621-520890</p>
+              </div>
+            </div>
+            <div class="col-md-6 col-sm-12 m-15px-tb">
+              <div class="contact-info">
+                  <i class="theme-color ti-email"></i>
+                  <h6 class="dark-color font-alt">Email</h6>
+                  <p>admin@nur-lab.com</p>
+              </div>
+            </div>
+          </div>
+        </div> 
+      </section>
+    </main>
+    <footer class="footer footer-dark">
+      <div class="footer-copy">
+        <div class="row">
+          <div class="col-12">
+            <p>All © <a href="https://nur-lab.com/" target="_blank" style="color: inherit; text-decoration: none; font-weight: 600;">NUR_LAB AGENCY</a> - All Rights Reserved.</p>
+          </div>
+        </div> 
+      </div>
+    </footer>
+    
+    <script src="static/js/jquery-3.2.1.min.js"></script>
+    <script src="static/js/jquery-migrate-3.0.0.min.js"></script>
+    <script src="static/plugin/appear/jquery.appear.js"></script>
+    <script src="static/plugin/bootstrap/js/popper.min.js"></script>
+    <script src="static/plugin/bootstrap/js/bootstrap.js"></script>
+    <script src="static/plugin/particles/particles.min.js"></script>
+    <script src="static/plugin/particles/particles-app.js"></script>
+    <script src="static/js/jquery.parallax-scroll.js"></script>
+    <script src="static/js/custom.js"></script>
+
+    $(if chap-id)
+    <script type="text/javascript" src="md5.js"></script>
+    <script type="text/javascript">
+        $('#loginForm').submit(function () {
+            var password = $('#inputPassword');
+            password.val(hexMD5('$(chap-id)' + password.val() + '$(chap-challenge)'));
+        });
+    </script>
+    $(endif)
+
+    <script>
+      window.onload = function () {
+          var username = "$(username)";
+          if (username) {
+              var apiHost = 'https://isp.nur-lab.com';
+              var url = apiHost + "/api/get_expire_date.php?name=" + encodeURIComponent(username);
+              var expireDateVal = document.getElementById('expire-date-val');
+              if (expireDateVal) {
+                  fetch(url)
+                      .then(function(response) { return response.json(); })
+                      .then(function(data) {
+                          if (data && data.status === 'success' && data.expire_date) {
+                              expireDateVal.innerText = data.expire_date;
+                          } else {
+                              expireDateVal.innerText = 'Unlimited / N/A';
+                          }
+                      })
+                      .catch(function(err) {
+                          console.error("Error fetching expiration date:", err);
+                          expireDateVal.innerText = 'Failed to load';
+                      });
+              }
+          } else {
+              console.error("Username not found.");
+          }
+      };
+    </script>
+	<!-- Hotspot Promo Notification Toast Container (Exact Company Panel Style) -->
+	<div class="popup-notifications-container"></div>
+
+	<!-- Hotspot Promo Modal overlay -->
+	<div id="dashboardPopupModal" class="dashboard-popup-overlay" style="display: none;">
+		<div class="dashboard-popup-content">
+			<button class="dashboard-popup-close" onclick="closeDashboardPopup()">&times;</button>
+			<a id="modalPopupLink" href="" target="_blank">
+				<img id="modalPopupImg" src="" alt="Popup Notice" class="dashboard-popup-img">
+			</a>
+		</div>
+	</div>
+	
+	<style>
+		/* Notification Container */
+		.popup-notifications-container {
+			position: fixed;
+			bottom: 80px;
+			right: 25px;
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+			z-index: 99990;
+			max-width: 320px;
+			width: 100%;
+		}
+		/* Notification Toast Styling */
+		.popup-notification-toast {
+			background: #1e293b;
+			border: 1px solid rgba(245, 158, 11, 0.3);
+			border-radius: 12px;
+			padding: 16px 20px;
+			display: flex;
+			align-items: center;
+			gap: 15px;
+			box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 0 15px rgba(245, 158, 11, 0.1);
+			cursor: pointer;
+			animation: toastSlideIn 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+			transition: all 0.3s ease;
+			text-align: left;
+		}
+		.popup-notification-toast:hover {
+			transform: translateY(-3px);
+			border-color: rgba(245, 158, 11, 0.6);
+			box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.5), 0 0 20px rgba(245, 158, 11, 0.2);
+		}
+		.popup-toast-icon {
+			background: rgba(245, 158, 11, 0.15);
+			color: #f59e0b;
+			width: 36px;
+			height: 36px;
+			border-radius: 8px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 16px;
+			flex-shrink: 0;
+			animation: toastPulse 2s infinite;
+		}
+		.popup-toast-body {
+			flex-grow: 1;
+			overflow: hidden;
+		}
+		.popup-toast-title {
+			font-weight: 700;
+			font-size: 14px;
+			color: #f59e0b;
+			margin-bottom: 2px;
+			font-family: 'Inter', sans-serif;
+		}
+		.popup-toast-desc {
+			font-size: 12px;
+			color: #94a3b8;
+			display: -webkit-box;
+			-webkit-line-clamp: 3;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			font-family: 'Inter', sans-serif;
+			line-height: 1.4;
+		}
+		.popup-toast-close {
+			background: none;
+			border: none;
+			color: #64748b;
+			font-size: 18px;
+			cursor: pointer;
+			padding: 0;
+			line-height: 1;
+			margin-left: 5px;
+			flex-shrink: 0;
+			transition: color 0.2s;
+		}
+		.popup-toast-close:hover {
+			color: #f87171;
+		}
+
+		/* Overlay & Modal Styling */
+		.dashboard-popup-overlay {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0, 0, 0, 0.7);
+			z-index: 99999;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+		.dashboard-popup-content {
+			position: relative;
+			width: 90%;
+			max-width: 650px;
+			aspect-ratio: 1/1;
+			background: #000;
+			border-radius: 16px;
+			overflow: hidden;
+			box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+			border: 2px solid rgba(255, 255, 255, 0.1);
+			animation: popupZoomIn 0.3s ease-out;
+		}
+		.dashboard-popup-img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			display: block;
+		}
+		.dashboard-popup-close {
+			position: absolute;
+			top: 15px;
+			right: 15px;
+			background: rgba(0, 0, 0, 0.6);
+			border: 1px solid rgba(255, 255, 255, 0.3);
+			color: #fff;
+			font-size: 24px;
+			width: 36px;
+			height: 36px;
+			border-radius: 50%;
+			cursor: pointer;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			line-height: 1;
+			z-index: 10;
+			transition: all 0.2s;
+		}
+		.dashboard-popup-close:hover {
+			background: rgba(239, 68, 68, 0.9);
+			border-color: transparent;
+		}
+
+		@keyframes toastSlideIn {
+			from { transform: translateX(120%); opacity: 0; }
+			to { transform: translateX(0); opacity: 1; }
+		}
+		@keyframes toastPulse {
+			0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+			70% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+			100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+		}
+		@keyframes popupZoomIn {
+			from { transform: scale(0.8); opacity: 0; }
+			to { transform: scale(1); opacity: 1; }
+		}
+		
+		@media (max-width: 576px) {
+			.popup-notifications-container {
+				right: 15px;
+				bottom: 20px;
+				left: 15px;
+				max-width: calc(100% - 30px);
+			}
+		}
+	</style>
+
+	<script type="text/javascript">
+	function closePopupToast(event, toastId) {
+		if (event) event.stopPropagation(); // Prevent opening modal when clicking close button
+		var toast = document.getElementById(toastId);
+		if (toast) {
+			toast.style.display = 'none';
+			toast.classList.add('closed');
+			
+			var container = toast.parentElement;
+			if (container) {
+				var toasts = container.getElementsByClassName('popup-notification-toast');
+				for (var i = 0; i < toasts.length; i++) {
+					if (!toasts[i].classList.contains('closed')) {
+						toasts[i].style.display = 'flex';
+						break;
+					}
+				}
+			}
+		}
+	}
+
+	function openHotspotPopupFromToast(imgUrl, linkUrl, toastId) {
+		var modal = document.getElementById('dashboardPopupModal');
+		var img = document.getElementById('modalPopupImg');
+		var link = document.getElementById('modalPopupLink');
+		
+		img.src = imgUrl;
+		if (linkUrl && linkUrl.trim() !== '') {
+			link.href = linkUrl;
+			link.style.cursor = 'pointer';
+			link.onclick = null;
+		} else {
+			link.removeAttribute('href');
+			link.style.cursor = 'default';
+			link.onclick = function(e) { e.preventDefault(); };
+		}
+		
+		modal.style.display = 'flex';
+		closePopupToast(null, toastId);
+	}
+
+	function closeDashboardPopup() {
+		document.getElementById('dashboardPopupModal').style.display = 'none';
+	}
+	
+	document.addEventListener("DOMContentLoaded", function() {
+		var apiHost = 'https://isp.nur-lab.com';
+		
+		// Helper to shuffle array in JS
+		function shuffleArray(array) {
+			for (var i = array.length - 1; i > 0; i--) {
+				var j = Math.floor(Math.random() * (i + 1));
+				var temp = array[i];
+				array[i] = array[j];
+				array[j] = temp;
+			}
+			return array;
+		}
+
+		// Use JSONP/CORS API call to get active popup info from main panel
+		fetch(apiHost + '/api/get_active_popup.php')
+			.then(function(response) {
+				return response.json();
+			})
+			.then(function(data) {
+				if (data && data.status === 'success' && data.popups && data.popups.length > 0) {
+					var container = document.querySelector('.popup-notifications-container');
+					container.innerHTML = '';
+					
+					var shuffledPopups = shuffleArray(data.popups);
+					
+					shuffledPopups.forEach(function(popup, index) {
+						var toastId = 'popupToast_' + popup.id;
+						var imgUrl = popup.image_url || (apiHost + '/' + popup.image_path);
+						var linkUrl = popup.link_url || '';
+						
+						var toast = document.createElement('div');
+						toast.id = toastId;
+						toast.className = 'popup-notification-toast';
+						if (index !== 0) {
+							toast.style.display = 'none';
+						}
+						toast.setAttribute('onclick', "openHotspotPopupFromToast('" + imgUrl + "', '" + linkUrl + "', '" + toastId + "')");
+						
+						toast.innerHTML = 
+							'<div class="popup-toast-icon">' +
+								'<i class="ti-alert"></i>' +
+							'</div>' +
+							'<div class="popup-toast-body">' +
+								'<div class="popup-toast-title">Important Notice</div>' +
+								'<div class="popup-toast-desc">' + popup.title + '</div>' +
+							'</div>' +
+							'<button class="popup-toast-close" onclick="closePopupToast(event, \'' + toastId + '\')">&times;</button>';
+							
+						container.appendChild(toast);
+					});
+				}
+			})
+			.catch(function(err) {
+				console.log('Error checking hotspot popups:', err);
+			});
+	});
+	</script>
+  </body>
+</html>

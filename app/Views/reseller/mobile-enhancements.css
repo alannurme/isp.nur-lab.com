@@ -1,0 +1,395 @@
+/* MOBILE-SPECIFIC ENHANCEMENTS FOR RESELLER PANEL */
+
+/* PULL TO REFRESH INDICATOR */
+.ptr-indicator {
+    position: fixed;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--primary);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 9999;
+}
+
+/* BOTTOM NAVIGATION FOR MOBILE */
+.mobile-bottom-nav {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .mobile-bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--navbar-bg);
+        backdrop-filter: blur(20px);
+        border-top: 1px solid var(--glass-border);
+        display: flex;
+        justify-content: space-around;
+        padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+        z-index: 1000;
+    }
+
+    .mobile-nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 8px 12px;
+        text-decoration: none;
+        color: var(--text-dim);
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        transition: all 0.2s ease;
+    }
+
+    .mobile-nav-item i {
+        font-size: 20px;
+    }
+
+    .mobile-nav-item.active {
+        color: var(--primary);
+    }
+
+    .mobile-nav-item:active {
+        transform: scale(0.95);
+    }
+
+    /* Add bottom padding to main content */
+    body #main {
+        padding-bottom: 80px;
+    }
+}
+
+/* SWIPE GESTURES VISUAL FEEDBACK */
+.swipe-indicator {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--primary);
+    color: white;
+    padding: 20px;
+    border-radius: 50%;
+    font-size: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 9999;
+}
+
+.swipe-indicator.left {
+    left: 20px;
+}
+
+.swipe-indicator.right {
+    right: 20px;
+}
+
+/* MOBILE SEARCH BAR */
+@media (max-width: 768px) {
+    .mobile-search {
+        position: sticky;
+        top: 60px;
+        background: var(--bg-main);
+        padding: 10px;
+        z-index: 100;
+        border-bottom: 1px solid var(--glass-border);
+    }
+
+    .mobile-search input {
+        width: 100%;
+        background: var(--input-bg);
+        border: 1px solid var(--glass-border);
+        color: var(--text-main);
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-size: 14px;
+    }
+
+    .mobile-search input::placeholder {
+        color: var(--text-dim);
+    }
+}
+
+/* FLOATING ACTION BUTTON */
+@media (max-width: 768px) {
+    .fab {
+        position: fixed;
+        bottom: calc(70px + env(safe-area-inset-bottom));
+        right: 20px;
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(135deg, var(--primary), var(--cyan));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+        box-shadow: 0 4px 20px var(--primary-glow);
+        z-index: 999;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .fab:active {
+        transform: scale(0.9);
+    }
+
+    .fab i {
+        font-family: FontAwesome !important;
+    }
+}
+
+/* MOBILE CARD STACK */
+@media (max-width: 768px) {
+    .card-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .card-stack .glass-card {
+        margin-bottom: 0;
+    }
+}
+
+/* TOUCH RIPPLE EFFECT */
+.ripple {
+    position: relative;
+    overflow: hidden;
+}
+
+.ripple::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.ripple:active::after {
+    width: 300px;
+    height: 300px;
+}
+
+/* MOBILE STATS GRID ANIMATION */
+@media (max-width: 768px) {
+    .glass-card {
+        animation: slideInUp 0.4s ease-out;
+    }
+
+    .glass-card:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .glass-card:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .glass-card:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    .glass-card:nth-child(4) {
+        animation-delay: 0.4s;
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
+
+/* MOBILE TABLE SCROLL INDICATOR */
+@media (max-width: 768px) {
+    .table-wrapper {
+        position: relative;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .table-wrapper::after {
+        content: '→';
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        background: linear-gradient(to left, var(--bg-card), transparent);
+        padding: 10px 20px;
+        font-size: 20px;
+        color: var(--primary);
+        pointer-events: none;
+        opacity: 0.7;
+    }
+
+    .table-wrapper.scrolled::after {
+        display: none;
+    }
+}
+
+/* MOBILE LOADING SKELETON */
+.skeleton {
+    background: linear-gradient(90deg,
+            var(--bg-card) 25%,
+            rgba(255, 255, 255, 0.05) 50%,
+            var(--bg-card) 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+    border-radius: 8px;
+}
+
+@keyframes loading {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* MOBILE TOAST NOTIFICATIONS */
+.toast {
+    position: fixed;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--bg-card);
+    border: 1px solid var(--glass-border);
+    padding: 16px 24px;
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    z-index: 10000;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    min-width: 280px;
+    max-width: 90%;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.toast.success {
+    border-color: var(--emerald);
+    box-shadow: 0 10px 40px var(--emerald-glow);
+}
+
+.toast.error {
+    border-color: var(--rose);
+    box-shadow: 0 10px 40px rgba(244, 63, 94, 0.4);
+}
+
+/* SAFE AREA INSETS FOR NOTCHED DEVICES */
+@supports (padding: max(0px)) {
+    body {
+        padding-top: env(safe-area-inset-top);
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+    }
+
+    #navbar.navbar {
+        padding-top: env(safe-area-inset-top);
+        height: calc(70px + env(safe-area-inset-top)) !important;
+    }
+
+    @media (max-width: 768px) {
+        #navbar.navbar {
+            height: calc(60px + env(safe-area-inset-top)) !important;
+        }
+    }
+}
+
+/* MOBILE HORIZONTAL SCROLL CARDS */
+@media (max-width: 768px) {
+    .horizontal-scroll {
+        display: flex;
+        overflow-x: auto;
+        gap: 12px;
+        padding: 10px 0;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .horizontal-scroll::-webkit-scrollbar {
+        display: none;
+    }
+
+    .horizontal-scroll .glass-card {
+        min-width: 280px;
+        flex-shrink: 0;
+    }
+}
+
+/* MOBILE PULL DOWN REFRESH */
+.pull-refresh-container {
+    position: relative;
+}
+
+.pull-refresh-loader {
+    position: absolute;
+    top: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--glass-border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.pull-refresh-loader.active {
+    opacity: 1;
+}
+
+@keyframes spin {
+    to {
+        transform: translateX(-50%) rotate(360deg);
+    }
+}
+
+/* MOBILE RESPONSIVE 2-COLUMN STATS GRID FOR RESELLER PANEL */
+@media (max-width: 768px) {
+    .stats-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+    }
+    .stat-card {
+        padding: 14px !important;
+    }
+    .stat-value {
+        font-size: 18px !important;
+    }
+    .stat-label {
+        font-size: 11px !important;
+    }
+}

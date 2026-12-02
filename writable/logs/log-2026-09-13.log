@@ -1,0 +1,137 @@
+CRITICAL - 2026-09-13 02:04:50 --> ErrorException: session_start(): Ignoring session_start() because a session is already active (started from /www/wwwroot/isp.nur-lab.com/system/Session/Session.php on line 624)
+[Method: GET, Route: api/admin/router_status.php]
+in APPPATH/Views/api/admin/router_status.php on line 2.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler()
+ 2 APPPATH/Views/api/admin/router_status.php(2): session_start()
+ 3 APPPATH/Controllers/Admin/Api.php(50): require('/www/wwwroot/isp.nur-lab.com/app/Views/api/admin/router_status.php')
+ 4 SYSTEMPATH/CodeIgniter.php(974): App\Controllers\Admin\Api->handle()
+ 5 SYSTEMPATH/CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController()
+ 6 SYSTEMPATH/CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest()
+ 7 SYSTEMPATH/Boot.php(417): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH/Boot.php(68): CodeIgniter\Boot::runCodeIgniter()
+ 9 FCPATH/index.php(59): CodeIgniter\Boot::bootWeb()
+10 ROOTPATH/index.php(5): require('/www/wwwroot/isp.nur-lab.com/public/index.php')
+CRITICAL - 2026-09-13 03:47:18 --> PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 's.branch_id' in 'ON'
+[Method: GET, Route: company/staff]
+in ROOTPATH/includes/db.php on line 80.
+ 1 ROOTPATH/includes/db.php(80): PDO->prepare()
+ 2 ROOTPATH/includes/db.php(108): Database->query()
+ 3 APPPATH/Views/company/staff/index.php(232): Database->fetchAll()
+ 4 SYSTEMPATH/View/View.php(240): include('/www/wwwroot/isp.nur-lab.com/app/Views/company/staff/index.php')
+ 5 SYSTEMPATH/View/View.php(243): CodeIgniter\View\View->{closure:CodeIgniter\View\View::render():237}()
+ 6 SYSTEMPATH/Common.php(1268): CodeIgniter\View\View->render()
+ 7 APPPATH/Controllers/Company/Staff.php(51): view()
+ 8 SYSTEMPATH/CodeIgniter.php(974): App\Controllers\Company\Staff->index()
+ 9 SYSTEMPATH/CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController()
+10 SYSTEMPATH/CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest()
+11 SYSTEMPATH/Boot.php(417): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH/Boot.php(68): CodeIgniter\Boot::runCodeIgniter()
+13 FCPATH/index.php(59): CodeIgniter\Boot::bootWeb()
+14 ROOTPATH/index.php(5): require('/www/wwwroot/isp.nur-lab.com/public/index.php')
+ERROR - 2026-09-13 15:24:10 --> Unknown column 'username' in 'where clause'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 300.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(300): mysqli->query('SELECT * FROM vouchers WHERE code = \'admin\' OR username = \'admin\' LIMIT 1', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(908): CodeIgniter\Database\MySQLi\Connection->execute('SELECT * FROM vouchers WHERE code = \'admin\' OR username = \'admin\' LIMIT 1')
+ 3 SYSTEMPATH\Database\BaseConnection.php(825): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT * FROM vouchers WHERE code = \'admin\' OR username = \'admin\' LIMIT 1')
+ 4 APPPATH\Views\company\api\get_expire_date.php(42): CodeIgniter\Database\BaseConnection->query('SELECT * FROM vouchers WHERE code = ? OR username = ? LIMIT 1', [...])
+ 5 APPPATH\Controllers\Company\Api.php(44): require('C:\\xampp\\htdocs\\isp.nur-lab.com\\app\\Views\\company\\api\\get_expire_date.php')
+ 6 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Company\Api->handle('get_expire_date.php')
+ 7 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Company\Api))
+ 8 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-09-13 15:24:10 --> CodeIgniter\Database\Exceptions\DatabaseException: Unknown column 'username' in 'where clause'
+[Method: GET, Route: api/get_expire_date.php]
+in SYSTEMPATH\Database\BaseConnection.php on line 863.
+ 1 APPPATH\Views\company\api\get_expire_date.php(42): CodeIgniter\Database\BaseConnection->query('SELECT * FROM vouchers WHERE code = ? OR username = ? LIMIT 1', [...])
+ 2 APPPATH\Controllers\Company\Api.php(44): require('C:\\xampp\\htdocs\\isp.nur-lab.com\\app\\Views\\company\\api\\get_expire_date.php')
+ 3 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Company\Api->handle('get_expire_date.php')
+ 4 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Company\Api))
+ 5 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 6 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+ 7 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 8 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-09-13 15:24:10 --> [Caused by] CodeIgniter\Database\Exceptions\DatabaseException: Unknown column 'username' in 'where clause'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 310.
+ 1 SYSTEMPATH\Database\BaseConnection.php(908): CodeIgniter\Database\MySQLi\Connection->execute('SELECT * FROM vouchers WHERE code = \'admin\' OR username = \'admin\' LIMIT 1')
+ 2 SYSTEMPATH\Database\BaseConnection.php(825): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT * FROM vouchers WHERE code = \'admin\' OR username = \'admin\' LIMIT 1')
+ 3 APPPATH\Views\company\api\get_expire_date.php(42): CodeIgniter\Database\BaseConnection->query('SELECT * FROM vouchers WHERE code = ? OR username = ? LIMIT 1', [...])
+ 4 APPPATH\Controllers\Company\Api.php(44): require('C:\\xampp\\htdocs\\isp.nur-lab.com\\app\\Views\\company\\api\\get_expire_date.php')
+ 5 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Company\Api->handle('get_expire_date.php')
+ 6 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Company\Api))
+ 7 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 8 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+ 9 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+10 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-09-13 15:24:10 --> [Caused by] mysqli_sql_exception: Unknown column 'username' in 'where clause'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 300.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(300): mysqli->query('SELECT * FROM vouchers WHERE code = \'admin\' OR username = \'admin\' LIMIT 1', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(908): CodeIgniter\Database\MySQLi\Connection->execute('SELECT * FROM vouchers WHERE code = \'admin\' OR username = \'admin\' LIMIT 1')
+ 3 SYSTEMPATH\Database\BaseConnection.php(825): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT * FROM vouchers WHERE code = \'admin\' OR username = \'admin\' LIMIT 1')
+ 4 APPPATH\Views\company\api\get_expire_date.php(42): CodeIgniter\Database\BaseConnection->query('SELECT * FROM vouchers WHERE code = ? OR username = ? LIMIT 1', [...])
+ 5 APPPATH\Controllers\Company\Api.php(44): require('C:\\xampp\\htdocs\\isp.nur-lab.com\\app\\Views\\company\\api\\get_expire_date.php')
+ 6 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Company\Api->handle('get_expire_date.php')
+ 7 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Company\Api))
+ 8 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+ERROR - 2026-09-13 22:06:02 --> Table 'isp.olt_onus' doesn't exist
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 300.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(300): mysqli->query('SELECT *
+FROM `olt_onus`
+WHERE `olt_id` = \'11\'
+AND `mac_address` = \'00:11:41:18:3A:93\'', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(908): CodeIgniter\Database\MySQLi\Connection->execute('SELECT *
+FROM `olt_onus`
+WHERE `olt_id` = \'11\'
+AND `mac_address` = \'00:11:41:18:3A:93\'')
+ 3 SYSTEMPATH\Database\BaseConnection.php(825): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT *
+FROM `olt_onus`
+WHERE `olt_id` = \'11\'
+AND `mac_address` = \'00:11:41:18:3A:93\'')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(1659): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `olt_onus`
+WHERE `olt_id` = :olt_id:
+AND `mac_address` = :mac_address:', [...], false)
+ 5 ROOTPATH\test_full_sync.php(47): CodeIgniter\Database\BaseBuilder->get()
+ERROR - 2026-09-13 21:30:06 --> Duplicate column name 'branch_id'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 300.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(300): mysqli->query('ALTER TABLE users ADD COLUMN branch_id INT DEFAULT NULL', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(908): CodeIgniter\Database\MySQLi\Connection->execute('ALTER TABLE users ADD COLUMN branch_id INT DEFAULT NULL')
+ 3 SYSTEMPATH\Database\BaseConnection.php(825): CodeIgniter\Database\BaseConnection->simpleQuery('ALTER TABLE users ADD COLUMN branch_id INT DEFAULT NULL')
+ 4 APPPATH\Controllers\Company\Routers.php(58): CodeIgniter\Database\BaseConnection->query('ALTER TABLE users ADD COLUMN branch_id INT DEFAULT NULL')
+ 5 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Company\Routers->index()
+ 6 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Company\Routers))
+ 7 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 8 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+ 9 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+10 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+11 ROOTPATH\index.php(5): require('C:\\xampp\\htdocs\\isp.nur-lab.com\\public\\index.php')
+ERROR - 2026-09-13 21:30:06 --> Duplicate column name 'branch_id'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 300.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(300): mysqli->query('ALTER TABLE routers ADD COLUMN branch_id INT DEFAULT NULL', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(908): CodeIgniter\Database\MySQLi\Connection->execute('ALTER TABLE routers ADD COLUMN branch_id INT DEFAULT NULL')
+ 3 SYSTEMPATH\Database\BaseConnection.php(825): CodeIgniter\Database\BaseConnection->simpleQuery('ALTER TABLE routers ADD COLUMN branch_id INT DEFAULT NULL')
+ 4 APPPATH\Controllers\Company\Routers.php(59): CodeIgniter\Database\BaseConnection->query('ALTER TABLE routers ADD COLUMN branch_id INT DEFAULT NULL')
+ 5 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Company\Routers->index()
+ 6 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Company\Routers))
+ 7 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 8 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+ 9 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+10 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+11 ROOTPATH\index.php(5): require('C:\\xampp\\htdocs\\isp.nur-lab.com\\public\\index.php')
+ERROR - 2026-09-13 21:30:06 --> Duplicate column name 'branch_id'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 300.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(300): mysqli->query('ALTER TABLE olts ADD COLUMN branch_id INT DEFAULT NULL', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(908): CodeIgniter\Database\MySQLi\Connection->execute('ALTER TABLE olts ADD COLUMN branch_id INT DEFAULT NULL')
+ 3 SYSTEMPATH\Database\BaseConnection.php(825): CodeIgniter\Database\BaseConnection->simpleQuery('ALTER TABLE olts ADD COLUMN branch_id INT DEFAULT NULL')
+ 4 APPPATH\Controllers\Company\Routers.php(60): CodeIgniter\Database\BaseConnection->query('ALTER TABLE olts ADD COLUMN branch_id INT DEFAULT NULL')
+ 5 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Company\Routers->index()
+ 6 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Company\Routers))
+ 7 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 8 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+ 9 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+10 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+11 ROOTPATH\index.php(5): require('C:\\xampp\\htdocs\\isp.nur-lab.com\\public\\index.php')

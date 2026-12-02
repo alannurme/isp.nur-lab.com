@@ -1,0 +1,17 @@
+# Prevent execution of any scripts in uploads directory
+Options -Indexes -ExecCGI
+<FilesMatch "(?i)\.(php|phtml|php3|php4|php5|php7|php8|phar|sh|pl|py|cgi|asp|aspx|exe|bat|cmd)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+<IfModule mod_authz_core.c>
+    <FilesMatch "(?i)\.(php|phtml|php3|php4|php5|php7|php8|phar|sh|pl|py|cgi|asp|aspx|exe|bat|cmd)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>

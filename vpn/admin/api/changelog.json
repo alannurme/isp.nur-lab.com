@@ -1,0 +1,31 @@
+[
+    {
+        "version": "v1.3.5",
+        "date": "2026-05-18",
+        "features": [
+            "Advanced settings submenu navigation in Admin Panel",
+            "One-click automated secure System Update mechanism",
+            "Enhanced OVPN encryption protocol options",
+            "Improved connection statistics loaded asynchronously",
+            "Bug fixes for RouterOS API connectivity timeout"
+        ]
+    },
+    {
+        "version": "v1.3.0",
+        "date": "2026-04-10",
+        "features": [
+            "UddoktaPay payment gateway integration",
+            "Automated cron script for VPN account expiration check",
+            "Dynamic dashboard charts for monthly revenue analytics"
+        ]
+    },
+    {
+        "version": "v1.2.0",
+        "date": "2026-02-15",
+        "features": [
+            "Initial system launch with RouterOS API integration",
+            "Customer management and OVPN package configuration",
+            "Admin user roles and privilege settings"
+        ]
+    }
+]

@@ -1,0 +1,227 @@
+/* Mobile Fixes - The Nuclear Option */
+@media (max-width: 992px) {
+
+    /* 1. Reset & Containers */
+    html,
+    body {
+        overflow-x: hidden;
+        width: 100%;
+    }
+
+    section {
+        padding: 50px 20px !important;
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+    }
+
+    /* 2. Hero Section */
+    .hero {
+        min-height: auto !important;
+        padding-top: 120px !important;
+        /* Space for navbar */
+        padding-bottom: 80px !important;
+    }
+
+    .hero-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+    }
+
+    .hero-title {
+        font-size: 36px !important;
+        line-height: 1.2 !important;
+        text-align: center !important;
+        width: 100% !important;
+        margin-bottom: 20px !important;
+    }
+
+    .block-subtitle {
+        font-size: 18px !important;
+        text-align: center !important;
+        margin: 0 auto 30px auto !important;
+        width: 100% !important;
+    }
+
+    /* 3. Buttons */
+    .hero-btns {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 15px !important;
+        width: 100% !important;
+        max-width: 90% !important;
+        /* Little padding from edge */
+        margin: 0 auto !important;
+    }
+
+    .hero-btns a {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        text-align: center !important;
+        justify-content: center !important;
+    }
+
+    /* 4. About Section */
+    .about-row {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 40px !important;
+        width: 100% !important;
+    }
+
+    .about-text-content,
+    .about-visual {
+        width: 100% !important;
+        order: unset !important;
+        /* Reset visual order if needed, or keep flex-driven */
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+    }
+
+    .block-text {
+        text-align: center !important;
+        font-size: 16px !important;
+        margin: 0 auto 30px auto !important;
+    }
+
+    /* 5. Stats & Cards */
+    .stats-mini {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 20px !important;
+        width: 100% !important;
+        align-items: center !important;
+    }
+
+    .stat-item {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+    }
+
+    .about-image-grid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 20px !important;
+        width: 100% !important;
+        margin: 0 !important;
+        position: relative !important;
+    }
+
+    .about-card {
+        margin: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        /* Equal height */
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        /* Visible consistent border */
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: center !important;
+        min-height: 250px !important;
+        /* Ensure good size */
+    }
+
+    /* Remove any staggered margins if they exist globally */
+    .mt-0,
+    .mt-1,
+    .mt-2,
+    .mt-3 {
+        margin-top: 0 !important;
+    }
+
+    .floating-badge {
+        position: static !important;
+        /* No longer absolute */
+        margin: 20px auto 0 auto !important;
+        /* Centered with spacing */
+        right: auto !important;
+        bottom: auto !important;
+        transform: none !important;
+        display: inline-block !important;
+        width: auto !important;
+    }
+
+    /* 6. Packages */
+    .package-grid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 30px !important;
+        width: 100% !important;
+    }
+
+    .package-card {
+        width: 100% !important;
+        padding: 30px 20px !important;
+    }
+
+    .price {
+        justify-content: center !important;
+        font-size: 42px !important;
+    }
+
+    /* 7. Footer */
+    .footer-grid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 40px !important;
+        text-align: center !important;
+        width: 100% !important;
+    }
+
+    .footer-col {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        width: 100% !important;
+    }
+
+    .footer-col h4 {
+        display: inline-block !important;
+        margin-bottom: 20px !important;
+    }
+
+    .footer-col h4::after {
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+    }
+
+    .social-links {
+        justify-content: center !important;
+    }
+
+    .contact-item {
+        justify-content: center !important;
+    }
+
+    .footer-bottom {
+        flex-direction: column !important;
+        gap: 15px !important;
+        text-align: center !important;
+    }
+
+    /* 8. Fix Navbar Mobile */
+    .nav-links {
+        box-shadow: none !important;
+        /* Remove shadow to look cleaner */
+        width: 100% !important;
+        right: -100% !important;
+        /* Standard off-canvas */
+    }
+
+    .nav-links.active {
+        right: 0 !important;
+    }
+}

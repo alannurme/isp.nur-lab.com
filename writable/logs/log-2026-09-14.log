@@ -1,0 +1,13 @@
+CRITICAL - 2026-09-14 03:29:46 --> ErrorException: session_start(): Ignoring session_start() because a session is already active
+[Method: GET, Route: api/admin/router_status.php]
+in APPPATH\Views\api\admin\router_status.php on line 2.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(8, 'session_start(): Ignoring session_start() because a session is already active', 'C:\\xampp\\htdocs\\isp.nur-lab.com\\app\\Views\\api\\admin\\router_status.php', 2)
+ 2 APPPATH\Views\api\admin\router_status.php(2): session_start()
+ 3 APPPATH\Controllers\Admin\Api.php(50): require('C:\\xampp\\htdocs\\isp.nur-lab.com\\app\\Views\\api\\admin\\router_status.php')
+ 4 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Admin\Api->handle('router_status.php')
+ 5 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Admin\Api))
+ 6 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+10 ROOTPATH\index.php(5): require('C:\\xampp\\htdocs\\isp.nur-lab.com\\public\\index.php')

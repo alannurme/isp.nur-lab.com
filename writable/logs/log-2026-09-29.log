@@ -1,0 +1,18 @@
+CRITICAL - 2026-09-29 03:13:09 --> InvalidArgumentException: Invalid session handler "file" provided.
+[Method: GET, Route: /]
+in SYSTEMPATH\Config\Services.php on line 695.
+ 1 SYSTEMPATH\Config\BaseService.php(325): CodeIgniter\Config\Services::session(Object(Config\Session), false)
+ 2 SYSTEMPATH\Config\BaseService.php(264): CodeIgniter\Config\BaseService::__callStatic('session', [...])
+ 3 SYSTEMPATH\Config\Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance('session', null)
+ 4 SYSTEMPATH\Config\BaseService.php(325): CodeIgniter\Config\Services::session()
+ 5 SYSTEMPATH\Config\BaseService.php(203): CodeIgniter\Config\BaseService::__callStatic('session', [])
+ 6 SYSTEMPATH\Common.php(1096): CodeIgniter\Config\BaseService::get('session')
+ 7 SYSTEMPATH\Common.php(1069): service('session')
+ 8 APPPATH\Controllers\Home.php(9): session()
+ 9 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\Home->index()
+10 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Home))
+11 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+12 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+13 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+14 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+15 ROOTPATH\index.php(5): require('C:\\xampp\\htdocs\\isp.nur-lab.com\\public\\index.php')
