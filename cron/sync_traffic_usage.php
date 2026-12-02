@@ -58,8 +58,9 @@ try {
         $company_id = $router['company_id'];
         
         $API = new RouterosAPI();
-        $API->timeout = 2; // Fast 2s timeout for traffic sync
-        $API->attempts = 1; // Only 1 attempt to prevent cron blocking
+        $API->timeout = 4; // 4s timeout for IPv4/IPv6 traffic sync
+        $API->attempts = 2;
+        $API->ignore_session_cache = true;
         if (isset($router['port']) && !empty($router['port'])) {
             $API->port = $router['port'];
         }

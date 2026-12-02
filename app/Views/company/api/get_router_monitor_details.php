@@ -59,6 +59,7 @@ if (!empty($router['port'])) {
 }
 
 $API->timeout = 3;
+$API->attempts = 2;
 $API->ignore_session_cache = true;
 
 if (!$API->connect($router['ip_address'], $router['username'], $router['password'])) {

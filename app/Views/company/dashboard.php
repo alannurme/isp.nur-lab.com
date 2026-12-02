@@ -3151,6 +3151,7 @@ $db = class_exists('Database') ? Database::getInstance() : null;
                     .then(data => {
                         window.isFetchingSystemStats = false;
                         if (data.success) {
+                            systemStatsFailCount = 0;
                             if (typeof parseUptime === 'function' && data.uptime) {
                                 const fetchedSecs = parseUptime(data.uptime);
                                 if (fetchedSecs > 0) {
@@ -3176,12 +3177,14 @@ $db = class_exists('Database') ? Database::getInstance() : null;
                             if (document.getElementById('total-hotspot-count') && data.total_hotspot !== undefined) document.getElementById('total-hotspot-count').textContent = data.total_hotspot;
                             if (document.getElementById('total-pppoe-count') && data.total_pppoe !== undefined) document.getElementById('total-pppoe-count').textContent = data.total_pppoe;
                         } else {
-                            if (typeof setOfflineState === 'function') setOfflineState();
+                            systemStatsFailCount++;
+                            if (systemStatsFailCount >= 2 && typeof setOfflineState === 'function') setOfflineState();
                         }
                     })
                     .catch(err => {
                         window.isFetchingSystemStats = false;
-                        if (typeof setOfflineState === 'function') setOfflineState();
+                        systemStatsFailCount++;
+                        if (systemStatsFailCount >= 2 && typeof setOfflineState === 'function') setOfflineState();
                     });
             };
 
