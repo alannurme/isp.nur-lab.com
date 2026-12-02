@@ -1187,45 +1187,6 @@ function runDetailedSchemaMigration($silent = true)
         $db->exec("INSERT IGNORE INTO settings (setting_key, setting_value) VALUES ('piprapay_api_key', ''), ('piprapay_api_url', ''), ('piprapay_status', 'disabled'), ('company_piprapay_gateway_enabled', 'on')");
     } catch (Exception $e) {}
 
-    // Remove obsolete .git directory & git config files on live server automatically
-    try {
-        $rootDir = defined('ROOTPATH') ? rtrim(ROOTPATH, '/\\') : realpath(__DIR__ . '/..');
-        if ($rootDir && is_dir($rootDir)) {
-            $gitDir = $rootDir . DIRECTORY_SEPARATOR . '.git';
-            if (is_dir($gitDir)) {
-                $it = new RecursiveIteratorIterator(
-                    new RecursiveDirectoryIterator($gitDir, RecursiveDirectoryIterator::SKIP_DOTS),
-                    RecursiveIteratorIterator::CHILD_FIRST
-                );
-                foreach ($it as $fileinfo) {
-                    if ($fileinfo->isDir()) {
-                        @rmdir($fileinfo->getRealPath());
-                    } else {
-                        @chmod($fileinfo->getRealPath(), 0777);
-                        @unlink($fileinfo->getRealPath());
-                    }
-                }
-                @rmdir($gitDir);
-            }
-            foreach ([
-                '.gitignore',
-                '.gitattributes',
-                'sync_update.php',
-                'update.sh',
-                'app/Controllers/Admin/ZinipaySettings.php',
-                'app/Views/admin/zinipay_settings.php',
-                'app/Controllers/Gateways/Zinipay.php',
-                'includes/ZiniPay.php',
-                'includes/zinipay_helper.php'
-            ] as $gf) {
-                $gPath = $rootDir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $gf);
-                if (file_exists($gPath)) {
-                    @unlink($gPath);
-                }
-            }
-        }
-    } catch (\Throwable $e) {}
-
     $db->exec("CREATE TABLE IF NOT EXISTS password_resets (
         id INTEGER AUTO_INCREMENT PRIMARY KEY,
         email TEXT NOT NULL,
