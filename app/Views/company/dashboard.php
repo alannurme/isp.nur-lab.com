@@ -2552,6 +2552,8 @@ $db = class_exists('Database') ? Database::getInstance() : null;
 
             let isFetchingSystemStats = false;
             // Update system stats
+            let systemStatsFailCount = 0;
+
             // Update system stats
             function updateSystemStats() {
                 if (isFetchingSystemStats) return;
@@ -2562,6 +2564,7 @@ $db = class_exists('Database') ? Database::getInstance() : null;
                     .then(data => {
                         isFetchingSystemStats = false;
                         if (data.success) {
+                            systemStatsFailCount = 0;
                             if (typeof parseUptime === 'function' && data.uptime) {
                                 const fetchedSecs = parseUptime(data.uptime);
                                 if (fetchedSecs > 0) {
@@ -2609,14 +2612,20 @@ $db = class_exists('Database') ? Database::getInstance() : null;
                                  document.getElementById('label-pppoe').innerHTML = `Total: <strong id="total-pppoe-count">${data.total_pppoe || 0}</strong> Users`;
                              }
                         } else {
-                            // API returned specific error (e.g. auth failed)
-                            setOfflineState();
+                            // Only show Offline after 2 consecutive failures to prevent transient IPv6 flicker
+                            systemStatsFailCount++;
+                            if (systemStatsFailCount >= 2) {
+                                setOfflineState();
+                            }
                         }
                     })
                     .catch(error => {
                         console.error('Error updating stats:', error);
                         isFetchingSystemStats = false;
-                        setOfflineState();
+                        systemStatsFailCount++;
+                        if (systemStatsFailCount >= 2) {
+                            setOfflineState();
+                        }
                     });
             }
             

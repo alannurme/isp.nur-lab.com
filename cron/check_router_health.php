@@ -50,20 +50,21 @@ try {
             $is_online = true;
             $last_error_msg = null;
         } else {
-            $max_retries = 1;
+            $max_retries = 2;
             $is_online = false;
             $last_error_msg = "Unknown error";
             $custom_port = !empty($router['port']) ? $router['port'] : 8728;
 
             for ($i = 1; $i <= $max_retries; $i++) {
-                // Connection Attempt with 1.5s Timeout (IPv4 & IPv6 compatible)
+                // Connection Attempt with 2.5s Timeout (IPv4 & IPv6 compatible)
                 $probe_host = function_exists('formatSocketHost') ? formatSocketHost($router['ip_address']) : $router['ip_address'];
-                $fp = @fsockopen($probe_host, $custom_port, $errno, $errstr, 1.5); 
+                $fp = @fsockopen($probe_host, $custom_port, $errno, $errstr, 2.5);
                 if ($fp) {
                     fclose($fp);
                     $API->port = $custom_port;
-                    $API->timeout = 2;
+                    $API->timeout = 3;
                     $API->attempts = 1;
+                    $API->ignore_session_cache = true;
                     if ($API->connect($router['ip_address'], $router['username'], $router['password'])) {
                         $is_online = true;
                         $last_error_msg = null;

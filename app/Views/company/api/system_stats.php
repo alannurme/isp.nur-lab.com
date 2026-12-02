@@ -78,6 +78,7 @@ if (!class_exists('RouterosAPI')) {
 
 $API = new RouterosAPI();
 $API->timeout = 5; // 5-second timeout for full session reading
+$API->ignore_session_cache = true;
 if (isset($router['port']) && !empty($router['port'])) {
     $API->port = $router['port'];
 }
@@ -90,13 +91,22 @@ for ($attempt = 1; $attempt <= $max_attempts; $attempt++) {
         break;
     }
     if ($attempt < $max_attempts) {
-        usleep(50000);
+        usleep(150000);
     }
 }
 
 if (!$connected) {
+    // Serve recent cached stats if available so transient IPv6 hiccups don't flicker UI to Offline
+    $stale_cached = $db->fetchOne("SELECT cache_value, expires_at FROM router_cache WHERE router_id = ? AND cache_key = ? AND expires_at > DATE_SUB(NOW(), INTERVAL 45 SECOND)", [$router_id, $cache_key]);
+    if ($stale_cached) {
+        $stale_data = json_decode($stale_cached['cache_value'], true);
+        if (is_array($stale_data)) {
+            $stale_data['stale'] = true;
+            echo json_encode($stale_data);
+            exit;
+        }
+    }
     $db->exec("UPDATE routers SET health_status = 'offline', last_health_check = NOW(), last_error = 'Connection failed' WHERE id = ?", [$router_id]);
-    $db->exec("DELETE FROM router_cache WHERE router_id = ?", [$router_id]);
     echo json_encode(['success' => false, 'error' => 'Cannot connect to router', 'active_pppoe' => 0, 'active_hotspot' => 0]);
     exit;
 }
@@ -203,7 +213,7 @@ if (isset($res[0])) {
 
     $response_json = json_encode($response);
 
-    $db->exec("REPLACE INTO router_cache (router_id, cache_key, cache_value, expires_at) VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL 3 SECOND))", [
+    $db->exec("REPLACE INTO router_cache (router_id, cache_key, cache_value, expires_at) VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL 8 SECOND))", [
         $router_id,
         $cache_key,
         $response_json
