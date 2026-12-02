@@ -76,17 +76,19 @@ if (!class_exists('RouterosAPI')) {
     exit;
 }
 
+[$api_ip, $api_port] = function_exists('parseRouterHostPort')
+    ? parseRouterHostPort($router['ip_address'], $router['port'] ?? 8728)
+    : [trim($router['ip_address']), (int)($router['port'] ?? 8728)];
+
 $API = new RouterosAPI();
-$API->timeout = 5; // 5-second timeout for full session reading
+$API->timeout = 6; // 6-second timeout for full session reading on WAN/live servers
 $API->ignore_session_cache = true;
-if (isset($router['port']) && !empty($router['port'])) {
-    $API->port = $router['port'];
-}
+$API->port = $api_port;
 
 $max_attempts = 2;
 $connected = false;
 for ($attempt = 1; $attempt <= $max_attempts; $attempt++) {
-    if ($API->connect($router['ip_address'], $router['username'], $router['password'])) {
+    if ($API->connect($api_ip, $router['username'], $router['password'])) {
         $connected = true;
         break;
     }

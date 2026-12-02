@@ -96,9 +96,12 @@ if (!empty($username)) {
                 ? parseRouterHostPort($router['ip_address'], $router['port'] ?? 8728)
                 : [trim($router['ip_address']), (int)($router['port'] ?? 8728)];
 
-            $API          = new RouterosAPI();
-            $API->timeout = 3;
-            $API->port    = $api_port;
+            $API                       = new RouterosAPI();
+            $API->timeout              = 4;
+            $API->attempts             = 2;
+            $API->delay                = 0.15;
+            $API->ignore_session_cache = true;
+            $API->port                 = $api_port;
 
             if (@$API->connect($api_ip, $router['username'], $router['password'])) {
                 if ($conn_type === 'pppoe') {
@@ -205,20 +208,6 @@ if (!empty($username)) {
     }
 
     if ($router) {
-        if (($router['health_status'] ?? 'unknown') === 'offline' && !empty($router['last_health_check']) && (time() - strtotime($router['last_health_check'])) < 15) {
-            echo json_encode([
-                'success'   => true,
-                'interface' => !empty($interface) ? $interface : 'ether1',
-                'monitored' => !empty($interface) ? $interface : 'ether1',
-                'tx'        => 0,
-                'rx'        => 0,
-                'tx_kbps'   => 0,
-                'rx_kbps'   => 0,
-                'timestamp' => time()
-            ]);
-            exit;
-        }
-
         $iface_to_check = !empty($interface) ? preg_replace('/\s*\((Default|Running|Disabled)\)/i', '', $interface) : 'ether1';
         $iface_to_check = trim(htmlspecialchars_decode($iface_to_check));
         $target_iface = $iface_to_check;
@@ -228,12 +217,17 @@ if (!empty($username)) {
             ? parseRouterHostPort($router['ip_address'], $router['port'] ?? 8728)
             : [trim($router['ip_address']), (int)($router['port'] ?? 8728)];
 
+        $api_connected = false;
         if (class_exists('RouterosAPI')) {
-            $API          = new RouterosAPI();
-            $API->timeout = 2;
-            $API->port    = $api_port;
+            $API                       = new RouterosAPI();
+            $API->timeout              = 4;
+            $API->attempts             = 2;
+            $API->delay                = 0.15;
+            $API->ignore_session_cache = true;
+            $API->port                 = $api_port;
 
             if (@$API->connect($api_ip, $router['username'], $router['password'])) {
+                $api_connected = true;
                 if ($is_all) {
                     $ifaces = $API->comm("/interface/print");
                     $running_ifaces = [];
@@ -320,8 +314,10 @@ $tx_mbps = round($tx_bps / 1000000, 3);
 $rx_kbps = round($rx_bps / 1000, 1);
 $tx_kbps = round($tx_bps / 1000, 1);
 
+$is_success = !empty($username) ? true : (!empty($api_connected));
 $response_json = json_encode([
-    'success'   => true,
+    'success'   => $is_success,
+    'connected' => $is_success,
     'interface' => !empty($interface) ? $interface : ($monitored_name ?: 'ether1'),
     'monitored' => $monitored_name,
     'tx'        => $tx_mbps,
@@ -331,7 +327,7 @@ $response_json = json_encode([
     'timestamp' => time()
 ]);
 
-if (function_exists('apcu_store') && isset($cache_key)) {
+if ($is_success && function_exists('apcu_store') && isset($cache_key)) {
     apcu_store($cache_key, $response_json, 1); // 1-second TTL cache
 }
 
