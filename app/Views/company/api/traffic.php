@@ -84,7 +84,7 @@ if (!empty($username)) {
     }
 
     if ($router && class_exists('RouterosAPI')) {
-        if (($router['health_status'] ?? 'unknown') === 'offline') {
+        if (($router['health_status'] ?? 'unknown') === 'offline' && !empty($router['last_health_check']) && (time() - strtotime($router['last_health_check'])) < 15) {
             if ($active) {
                 $rx_bps = (float)($active['bytes_in'] ?? 0);
                 $tx_bps = (float)($active['bytes_out'] ?? 0);
@@ -205,7 +205,7 @@ if (!empty($username)) {
     }
 
     if ($router) {
-        if (($router['health_status'] ?? 'unknown') === 'offline') {
+        if (($router['health_status'] ?? 'unknown') === 'offline' && !empty($router['last_health_check']) && (time() - strtotime($router['last_health_check'])) < 15) {
             echo json_encode([
                 'success'   => true,
                 'interface' => !empty($interface) ? $interface : 'ether1',
